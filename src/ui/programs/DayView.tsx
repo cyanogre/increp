@@ -30,7 +30,7 @@ export function DayView({ day, index, current, footer, right }: { day: ProgramDa
     <Surface style={current ? { borderColor: palette.accent, borderWidth: 1 } : undefined}>
       <View style={styles.head}>
         <View style={{ flex: 1 }}>
-          <Txt variant="label" color="textSecondary" caps>
+          <Txt variant="label" color="textSecondary">
             {t('common.day')} {index + 1}
           </Txt>
           <Txt variant="heading" numberOfLines={2}>

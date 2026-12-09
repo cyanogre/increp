@@ -143,7 +143,7 @@ function Total({ label, value }: { label: string; value: string }) {
       <Txt variant="number" tabular>
         {value}
       </Txt>
-      <Txt variant="micro" color="textSecondary" caps>
+      <Txt variant="micro" color="textSecondary">
         {label}
       </Txt>
     </View>

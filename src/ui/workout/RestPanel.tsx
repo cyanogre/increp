@@ -6,6 +6,7 @@ import { ProgressBar } from '../components/Feedback';
 import { Txt } from '../components/Text';
 import { useFormat } from '../format';
 import { useTheme } from '../theme/ThemeProvider';
+import { Mascot } from '../mascot/Mascot';
 import { radius, space } from '../theme/tokens';
 
 /** Rest countdown with large one-hand controls. Purely presentational. */
@@ -31,7 +32,8 @@ export function RestPanel({
   const ratio = totalMs > 0 ? 1 - remainingMs / totalMs : 1;
   return (
     <View style={[styles.wrap, { backgroundColor: palette.surface, borderColor: palette.line }]} accessibilityLiveRegion="polite">
-      <Txt variant="label" caps color="textSecondary">
+      <Mascot pose="rest" size={180} animate={!paused} />
+      <Txt variant="label" color="textSecondary">
         {paused ? t('workout.paused') : t('workout.rest')}
       </Txt>
       <Txt variant="hero" tabular accessibilityRole="timer" accessibilityLabel={`${t('workout.rest')}: ${f.clock(seconds)}`} style={{ color: seconds <= 5 ? palette.accentText : palette.text }}>
@@ -46,8 +48,8 @@ export function RestPanel({
         </Txt>
       ) : null}
       <View style={styles.row}>
-        <Button label={t('common.seconds', { count: 15 })} accessibilityLabel={t('workout.minus15')} caps={false} icon={Minus} variant="secondary" size="lg" onPress={() => onAdjust(-15)} style={styles.flex} testID="rest-minus" />
-        <Button label={t('common.seconds', { count: 15 })} accessibilityLabel={t('workout.plus15')} caps={false} icon={Plus} variant="secondary" size="lg" onPress={() => onAdjust(15)} style={styles.flex} testID="rest-plus" />
+        <Button label={t('common.seconds', { count: 15 })} accessibilityLabel={t('workout.minus15')} icon={Minus} variant="secondary" size="lg" onPress={() => onAdjust(-15)} style={styles.flex} testID="rest-minus" />
+        <Button label={t('common.seconds', { count: 15 })} accessibilityLabel={t('workout.plus15')} icon={Plus} variant="secondary" size="lg" onPress={() => onAdjust(15)} style={styles.flex} testID="rest-plus" />
       </View>
       <Button label={t('workout.skipRest')} icon={SkipForward} variant="primary" size="xl" full onPress={onSkip} testID="rest-skip" />
     </View>

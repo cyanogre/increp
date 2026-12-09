@@ -20,7 +20,7 @@ todavía en un dispositivo iOS/Android físico ni en un build nativo.
 
 Comprobaciones de la última iteración (ejecutadas, no supuestas):
 
-- `npx vitest run` → 15 archivos, 150 tests, todos en verde.
+- `npx vitest run` → 16 archivos, 160 tests, todos en verde.
 - `npx tsc --noEmit` → sin errores.
 - `npx expo lint` → sin errores ni avisos.
 - Recorrido web: registrar una sesión, revisar Progreso (resumen, historial,
@@ -84,6 +84,28 @@ Implementado y probado en web:
 
 Convenciones visibles en la app: una serie cuenta 1 para músculos principales y
 0,5 para secundarios; el 1RM usa Epley con series de hasta 12 reps.
+
+## Rediseño visual (estética japonesa)
+
+- Paleta propia, sin relación con la anterior: papel *kinari* y tinta *sumi*
+  (cálidos en lugar de blanco/negro puros), acento caqui (*kaki*), índigo
+  (*ai*) para información, *matcha* para éxito y carmesí (*beni*) para peligro,
+  distinto del acento. Tema claro y oscuro; contraste AA comprobado con script
+  para todos los pares de texto. Rampa del mapa de calor validada con el
+  validador de dataviz (monótona, un solo tono, extremo claro ≥ 2:1).
+- Tipografía Nunito (SIL OFL 1.1), redondeada, sin mayúsculas forzadas.
+  Esquinas más suaves, botones en píldora, marca de color en los títulos de
+  sección. Se retiran Barlow Condensed e Inter.
+- Mascota: el perrito del autor redibujado en SVG original
+  (`src/ui/mascot/art.ts`), con borde tipo pegatina para leerse en ambos temas.
+  Poses animadas con Reanimated: descansando (respira, resopla, sueña con una
+  mancuerna) en el descanso y estados vacíos; levantando (repeticiones,
+  esfuerzo, sudor) en el arranque; celebrando (banzai, destellos) en el
+  resumen. Sin movimiento si el sistema o la app piden reducir animaciones
+  (verificado en web con `prefers-reduced-motion`).
+- Detalles: patrón *seigaiha* (dominio público, dibujado desde cero) y sello
+  *hanko* "PR" para récords. Icono y splash regenerados con el nuevo estilo.
+- El tema por defecto sigue al sistema (antes forzaba oscuro).
 
 ## Pendiente conocido
 

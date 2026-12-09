@@ -23,8 +23,6 @@ export interface ButtonProps {
   accessibilityHint?: string;
   testID?: string;
   children?: ReactNode;
-  /** Uppercase label. Defaults to true for lg/xl buttons. */
-  caps?: boolean;
   /** Screen-reader label when it should differ from the visible one. */
   accessibilityLabel?: string;
 }
@@ -46,12 +44,11 @@ export function Button({
   accessibilityHint,
   testID,
   children,
-  caps,
   accessibilityLabel,
 }: ButtonProps) {
   const { palette } = useTheme();
   const colors = {
-    primary: { bg: palette.accent, fg: palette.onAccent, border: palette.accent, pressed: palette.stepPartial },
+    primary: { bg: palette.accent, fg: palette.onAccent, border: palette.accent, pressed: palette.accentPressed },
     secondary: { bg: palette.surface, fg: palette.text, border: palette.lineStrong, pressed: palette.surfacePressed },
     ghost: { bg: 'transparent', fg: palette.text, border: palette.lineStrong, pressed: palette.surfacePressed },
     quiet: { bg: 'transparent', fg: palette.accentText, border: 'transparent', pressed: palette.surfacePressed },
@@ -85,7 +82,7 @@ export function Button({
       ) : (
         <View style={styles.row}>
           {Icon ? <Icon size={size === 'md' ? 18 : 22} color={fg} strokeWidth={2.25} /> : null}
-          <Txt variant={size === 'md' ? 'bodyStrong' : 'heading'} caps={caps ?? size !== 'md'} style={{ color: fg }} numberOfLines={1}>
+          <Txt variant={size === 'md' ? 'bodyStrong' : 'heading'} style={{ color: fg }} numberOfLines={1}>
             {label}
           </Txt>
           {children}
@@ -147,7 +144,7 @@ export function IconButton({ icon: Icon, label, onPress, onLongPress, size = tou
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: radius.md,
+    borderRadius: radius.pill,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

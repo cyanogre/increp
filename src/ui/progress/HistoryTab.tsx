@@ -67,7 +67,7 @@ export function HistoryTab({ sessions, now }: { sessions: WorkoutSession[]; now:
 
       {groups.map((g) => (
         <View key={g.key} style={{ gap: space.xs }}>
-          <Txt variant="label" caps color="textSecondary" style={{ textTransform: 'uppercase' }}>
+          <Txt variant="label" color="textSecondary">
             {g.title}
           </Txt>
           <Surface padded={false}>
@@ -97,7 +97,7 @@ export function SessionRow({ session, divider }: { session: WorkoutSession; divi
       testID={`session-${session.id}`}
     >
       <View style={styles.date}>
-        <Txt variant="micro" color="textSecondary" caps>
+        <Txt variant="micro" color="textSecondary">
           {f.weekday(session.startedAt).replace('.', '')}
         </Txt>
         <Txt variant="number" tabular>

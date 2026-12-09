@@ -61,7 +61,7 @@ export function RecommendationCard({
           <Txt variant="smallStrong" numberOfLines={2}>
             {title}
           </Txt>
-          <Txt variant="micro" color={maintain ? 'textSecondary' : 'accentText'} caps>
+          <Txt variant="micro" color={maintain ? 'textSecondary' : 'accentText'}>
             {t(`progression.kinds.${rec.kind}`)}
           </Txt>
         </View>

@@ -152,8 +152,17 @@ function Step({ step, index, width, height, compact, timeBased, showLoad, previe
         ]}
       >
         <Animated.View style={[styles.fill, { backgroundColor: fillColor }, fillStyle]} />
-        {step.state === 'done' && !compact ? <Check size={Math.min(18, width * 0.45)} color={palette.onAccent} strokeWidth={3} /> : null}
-        {skipped && !compact ? <Minus size={Math.min(16, width * 0.4)} color={palette.textTertiary} strokeWidth={2.5} /> : null}
+        {/* Wrapped in a View so web paints the icon above the absolutely positioned fill. */}
+        {step.state === 'done' && !compact ? (
+          <View>
+            <Check size={Math.min(18, width * 0.45)} color={palette.onAccent} strokeWidth={3} />
+          </View>
+        ) : null}
+        {skipped && !compact ? (
+          <View>
+            <Minus size={Math.min(16, width * 0.4)} color={palette.textTertiary} strokeWidth={2.5} />
+          </View>
+        ) : null}
         {step.modified ? <View style={[styles.dot, { backgroundColor: palette.info }]} /> : null}
       </View>
       {showLoad ? (

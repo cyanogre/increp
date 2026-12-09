@@ -32,7 +32,7 @@ export default function TabsLayout() {
             height: tabBarHeight,
             paddingTop: 6,
           },
-          tabBarLabelStyle: { fontFamily: fonts.displaySemi, fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase' },
+          tabBarLabelStyle: { fontFamily: fonts.displayMedium, fontSize: 11, letterSpacing: 0.1 },
           // Leave room for the "workout in progress" bar so it never hides content.
           sceneStyle: { backgroundColor: palette.bg, paddingBottom: hasWorkout ? ACTIVE_WORKOUT_BAR_HEIGHT : 0 },
         }}

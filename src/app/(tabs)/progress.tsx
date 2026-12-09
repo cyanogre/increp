@@ -36,7 +36,7 @@ export default function ProgressScreen() {
           testID="progress-tabs"
         />
         {data.data && sessions.length === 0 ? (
-          <EmptyState title={t('progress.emptyTitle')} body={t('progress.emptyAll')} />
+          <EmptyState mascot="rest" title={t('progress.emptyTitle')} body={t('progress.emptyAll')} />
         ) : !data.data ? null : tab === 'overview' ? (
           <OverviewTab sessions={sessions} program={data.data.program} now={now} />
         ) : tab === 'history' ? (

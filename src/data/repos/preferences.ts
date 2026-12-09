@@ -48,7 +48,7 @@ export interface Preferences {
 export const DEFAULT_PREFERENCES: Preferences = {
   locale: 'system',
   units: 'kg',
-  theme: 'dark',
+  theme: 'system',
   textScale: 1,
   goal: null,
   experience: null,

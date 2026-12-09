@@ -7,7 +7,7 @@
     "icon": "./assets/brand/icon.png",
     "scheme": "increp",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#101210",
+    "backgroundColor": "#F6F0E4",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "app.increp.mobile",
@@ -18,7 +18,7 @@
     "android": {
       "package": "app.increp.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#101210",
+        "backgroundColor": "#C24D25",
         "foregroundImage": "./assets/brand/android-icon-foreground.png",
         "monochromeImage": "./assets/brand/android-icon-monochrome.png"
       },
@@ -46,10 +46,10 @@
           "image": "./assets/brand/splash-icon.png",
           "imageWidth": 120,
           "resizeMode": "contain",
-          "backgroundColor": "#101210",
+          "backgroundColor": "#F6F0E4",
           "dark": {
-            "image": "./assets/brand/splash-icon.png",
-            "backgroundColor": "#101210"
+            "image": "./assets/brand/splash-icon-dark.png",
+            "backgroundColor": "#1C1815"
           }
         }
       ],
@@ -70,7 +70,7 @@
       [
         "expo-notifications",
         {
-          "color": "#C5FA49"
+          "color": "#C24D25"
         }
       ],
       "expo-asset"

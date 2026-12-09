@@ -68,10 +68,10 @@ export default function TemplateDetail() {
         </View>
       }
     >
-      <Txt variant="label" color="accentText" caps>
+      <Txt variant="label" color="accentText">
         {t(`programs.goal.${tpl.goal}`)} · {t(`programs.level.${tpl.level}`)}
       </Txt>
-      <Txt variant="display" caps accessibilityRole="header">
+      <Txt variant="display" accessibilityRole="header">
         {tr(tpl.name, lang)}
       </Txt>
       <Txt color="textSecondary" style={{ marginTop: space.xs }}>

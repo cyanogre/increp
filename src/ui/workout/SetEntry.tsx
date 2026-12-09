@@ -81,7 +81,7 @@ export function SetEntry({
   return (
     <View style={styles.wrap}>
       <View style={styles.headRow}>
-        <Txt variant="label" caps color={isWarm ? 'textSecondary' : 'accentText'}>
+        <Txt variant="label" color={isWarm ? 'textSecondary' : 'accentText'}>
           {label}
         </Txt>
         <Txt variant="small" color="textSecondary">
@@ -136,7 +136,7 @@ export function SetEntry({
 
       {!isWarm ? (
         <View style={styles.rirRow}>
-          <Txt variant="micro" color="textSecondary" caps style={{ marginRight: space.xs }}>
+          <Txt variant="micro" color="textSecondary" style={{ marginRight: space.xs }}>
             {t('workout.rirShort')}
           </Txt>
           {RIR_OPTIONS.map((r) => (

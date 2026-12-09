@@ -200,7 +200,7 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 9999, decima
   return (
     <View testID={testID} style={style}>
       {label ? (
-        <Txt variant="micro" color="textSecondary" caps style={{ marginBottom: space.xs }}>
+        <Txt variant="micro" color="textSecondary" style={{ marginBottom: space.xs }}>
           {label}
         </Txt>
       ) : null}
@@ -281,7 +281,7 @@ export function TextField({ label, error, style, ...props }: TextInputProps & { 
   return (
     <View style={style as StyleProp<ViewStyle>}>
       {label ? (
-        <Txt variant="micro" color="textSecondary" caps style={{ marginBottom: space.xs }}>
+        <Txt variant="micro" color="textSecondary" style={{ marginBottom: space.xs }}>
           {label}
         </Txt>
       ) : null}

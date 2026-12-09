@@ -104,7 +104,7 @@ function Body({
           ) : null}
           {set.kind === 'work' ? (
             <View style={styles.rir}>
-              <Txt variant="micro" caps color="textSecondary">
+              <Txt variant="micro" color="textSecondary">
                 {t('workout.rir')}
               </Txt>
               <View style={styles.chips}>

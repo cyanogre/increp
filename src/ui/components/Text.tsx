@@ -7,14 +7,12 @@ export type ColorKey = keyof Omit<Palette, 'heat'>;
 export interface TxtProps extends TextProps {
   variant?: TypeVariant;
   color?: ColorKey;
-  /** Uppercase + tracking, used for section labels and tab titles. */
-  caps?: boolean;
   align?: TextStyle['textAlign'];
   tabular?: boolean;
   style?: StyleProp<TextStyle>;
 }
 
-export function Txt({ variant = 'body', color = 'text', caps, align, tabular, style, ...rest }: TxtProps) {
+export function Txt({ variant = 'body', color = 'text', align, tabular, style, ...rest }: TxtProps) {
   const theme = useTheme();
   const base = theme.type[variant];
   return (
@@ -24,7 +22,6 @@ export function Txt({ variant = 'body', color = 'text', caps, align, tabular, st
       style={[
         base,
         { color: theme.palette[color] },
-        caps && { textTransform: 'uppercase' },
         align && { textAlign: align },
         tabular && { fontVariant: ['tabular-nums'] },
         style,

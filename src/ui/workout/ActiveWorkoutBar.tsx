@@ -51,7 +51,7 @@ export function ActiveWorkoutBar({ bottom }: { bottom: number }) {
             {paused ? t('workout.paused') : elapsed} · {t('workout.progress', { done: p.resolvedSets, total: p.totalSets })}
           </Txt>
         </View>
-        <Txt variant="label" caps color="accentText">
+        <Txt variant="label" color="accentText">
           {t('workout.resumeShort')}
         </Txt>
         <ChevronRight size={18} color={palette.accentText} />

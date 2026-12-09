@@ -117,6 +117,7 @@ export default function ProgramsTab() {
           </View>
           {mine.length === 0 && !programs.loading ? (
             <EmptyState
+              mascot="rest"
               title={t('programs.emptyMine')}
               body={t('programs.emptyMineBody')}
               action={

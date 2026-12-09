@@ -132,7 +132,7 @@ export function ExerciseBrowser({ mode, multi, initialFilters, onOpen, onConfirm
           ) : null}
         </View>
       ) : null}
-      <Txt variant="label" color="textSecondary" caps style={styles.count}>
+      <Txt variant="label" color="textSecondary" style={styles.count}>
         {t('library.results', { count: results.length })}
       </Txt>
     </View>

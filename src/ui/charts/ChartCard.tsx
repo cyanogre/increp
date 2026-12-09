@@ -34,7 +34,7 @@ export function ChartCard({
   const point = data[selected];
   return (
     <View testID={testID} style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.line }]}>
-      <Txt variant="label" caps color="textSecondary">
+      <Txt variant="label" color="textSecondary">
         {title}
       </Txt>
       {controls}

@@ -9,7 +9,7 @@ export function StatTile({ label, value, hint, testID }: { label: string; value:
   const { palette } = useTheme();
   return (
     <View testID={testID} style={[styles.tile, { backgroundColor: palette.surface, borderColor: palette.line }]} accessible accessibilityLabel={`${label}: ${value}`}>
-      <Txt variant="label" color="textSecondary" caps numberOfLines={1}>
+      <Txt variant="label" color="textSecondary" numberOfLines={1}>
         {label}
       </Txt>
       <Txt variant="title" numberOfLines={1} adjustsFontSizeToFit>

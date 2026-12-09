@@ -58,7 +58,7 @@ export const ExerciseRow = memo(function ExerciseRow({
       </View>
       {exercise.source === 'custom' ? (
         <View style={[styles.badge, { borderColor: palette.lineStrong }]}>
-          <Txt variant="micro" color="textSecondary" caps>
+          <Txt variant="micro" color="textSecondary">
             {t('exercise.customBadge')}
           </Txt>
         </View>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { HeartPulse, Trophy } from 'lucide-react-native';
+import { HeartPulse } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { previousEquivalentSession } from '@/data/repos/sessions';
 import { recommendationBase, type StoredRecommendation } from '@/data/repos/recommendations';
@@ -22,6 +22,8 @@ import { RecommendationCard } from '@/ui/progression/RecommendationCard';
 import { recommendationReason, recordValue } from '@/ui/progression/text';
 import { SessionComparison, RpeScale } from '@/ui/progress/SessionBits';
 import { setsSummary } from '@/ui/progress/setsText';
+import { Hanko } from '@/ui/decor/Decor';
+import { Mascot } from '@/ui/mascot/Mascot';
 import { useTheme } from '@/ui/theme/ThemeProvider';
 import { space } from '@/ui/theme/tokens';
 
@@ -98,6 +100,10 @@ function Summary({ session, recommendations, records }: { session: WorkoutSessio
       footer={<Button label={t('summary.close')} size="lg" full onPress={() => router.replace('/')} testID="summary-close" />}
       testID="summary"
     >
+      <View style={styles.hero}>
+        <Mascot pose="cheer" size={150} />
+        {improved.length > 0 ? <Hanko size={56} style={styles.heroStamp} /> : null}
+      </View>
       <View style={{ marginTop: space.sm }}>
         <StatGrid>
           <StatTile label={t('summary.duration')} value={f.duration(seconds)} />
@@ -137,7 +143,7 @@ function Summary({ session, recommendations, records }: { session: WorkoutSessio
           <View style={{ gap: space.sm }}>
             {improved.map((r) => (
               <Surface key={`${r.candidate.exerciseId}-${r.candidate.type}`} padded={false} style={styles.record}>
-                <Trophy size={20} color={palette.accentText} />
+                <Hanko size={36} />
                 <View style={{ flex: 1 }}>
                   <Txt variant="smallStrong" numberOfLines={1}>
                     {nameOf(r.candidate.exerciseId)}
@@ -182,7 +188,7 @@ function Summary({ session, recommendations, records }: { session: WorkoutSessio
             ))}
             {maintains.length > 0 ? (
               <Surface style={{ gap: space.md }}>
-                <Txt variant="label" caps color="textSecondary">
+                <Txt variant="label" color="textSecondary">
                   {t('progression.kinds.maintain')}
                 </Txt>
                 {maintains.map((m) => (
@@ -234,6 +240,8 @@ function ExerciseLine({ e, f }: { e: SessionExercise; f: Formatter }) {
 }
 
 const styles = StyleSheet.create({
+  hero: { alignItems: 'center', marginTop: space.xs },
+  heroStamp: { position: 'absolute', right: '18%', top: space.lg },
   note: { flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' },
   record: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
   exLine: { flexDirection: 'row', alignItems: 'center', gap: space.sm },

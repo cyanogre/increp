@@ -26,7 +26,7 @@ export function WeekPlanEditor({ plan, weeks, onChange }: { plan: WeekModifier[]
       </Row>
       {safe.map((w, i) => (
         <Surface key={i} tone="surfaceAlt">
-          <Txt variant="label" caps color="textSecondary" style={{ marginBottom: space.sm }}>
+          <Txt variant="label" color="textSecondary" style={{ marginBottom: space.sm }}>
             {t('common.week')} {i + 1}
           </Txt>
           <Segmented<WeekKind>

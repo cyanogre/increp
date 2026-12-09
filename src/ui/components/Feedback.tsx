@@ -8,6 +8,8 @@ import { useTheme } from '../theme/ThemeProvider';
 import { layout, radius, space } from '../theme/tokens';
 import { Button, IconButton } from './Button';
 import { Txt } from './Text';
+import { Mascot } from '../mascot/Mascot';
+import type { PoseName } from '../mascot/art';
 
 // ---------------------------------------------------------------------------
 // Bottom sheet
@@ -24,7 +26,7 @@ export function Sheet({ visible, onClose, title, children, footer, scroll = true
         <View testID={testID} style={[styles.sheet, { backgroundColor: palette.bg, borderColor: palette.lineStrong, paddingBottom: Math.max(insets.bottom, space.lg) }]}>
           <View style={[styles.grabber, { backgroundColor: palette.lineStrong }]} />
           <View style={styles.sheetHead}>
-            <Txt variant="heading" caps style={styles.flex} accessibilityRole="header" numberOfLines={2}>
+            <Txt variant="heading" style={styles.flex} accessibilityRole="header" numberOfLines={2}>
               {title ?? ''}
             </Txt>
             <IconButton icon={X} label={t('common.close')} onPress={onClose} />
@@ -144,7 +146,7 @@ export function ToastHost({ bottomOffset = 0 }: { bottomOffset?: number }) {
             hitSlop={10}
             style={styles.toastAction}
           >
-            <Txt variant="smallStrong" caps style={{ color: palette.bg, textDecorationLine: 'underline' }}>
+            <Txt variant="smallStrong" style={{ color: palette.bg, textDecorationLine: 'underline' }}>
               {actionLabel}
             </Txt>
           </Pressable>
@@ -158,11 +160,11 @@ export function ToastHost({ bottomOffset = 0 }: { bottomOffset?: number }) {
 // Empty state, progress bar, tag
 // ---------------------------------------------------------------------------
 
-export function EmptyState({ icon: Icon, title, body, action }: { icon?: ComponentType<LucideProps>; title: string; body?: string; action?: ReactNode }) {
+export function EmptyState({ icon: Icon, mascot, title, body, action }: { icon?: ComponentType<LucideProps>; mascot?: PoseName; title: string; body?: string; action?: ReactNode }) {
   const { palette } = useTheme();
   return (
-    <View style={[styles.empty, { borderColor: palette.line }]}>
-      {Icon ? <Icon size={28} color={palette.textSecondary} strokeWidth={1.75} /> : null}
+    <View style={[styles.empty, { borderColor: palette.lineStrong, backgroundColor: mascot ? palette.surface : 'transparent' }]}>
+      {mascot ? <Mascot pose={mascot} size={mascot === 'rest' ? 220 : 128} style={{ marginBottom: space.xs }} /> : Icon ? <Icon size={28} color={palette.textSecondary} strokeWidth={1.75} /> : null}
       <Txt variant="bodyStrong" align="center">
         {title}
       </Txt>
@@ -196,7 +198,7 @@ export function Tag({ label, tone = 'neutral' }: { label: string; tone?: 'neutra
   const fg = { neutral: palette.textSecondary, accent: palette.accentText, warning: palette.warning, danger: palette.danger, info: palette.info }[tone];
   return (
     <View style={[styles.tag, { borderColor: tone === 'neutral' ? palette.lineStrong : fg }]}>
-      <Txt variant="micro" caps style={{ color: fg, letterSpacing: 0.6 }} numberOfLines={1}>
+      <Txt variant="micro" style={{ color: fg, letterSpacing: 0.6 }} numberOfLines={1}>
         {label}
       </Txt>
     </View>
@@ -230,6 +232,6 @@ const styles = StyleSheet.create({
   toastWrap: { position: 'absolute', left: space.lg, right: space.lg, alignItems: 'center' },
   toast: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48, paddingHorizontal: space.lg, paddingVertical: space.sm, borderRadius: radius.md, maxWidth: 520, width: '100%' },
   toastAction: { paddingVertical: space.xs },
-  empty: { alignItems: 'center', gap: space.sm, paddingVertical: space.xxl, paddingHorizontal: space.xl, borderWidth: 1, borderStyle: 'dashed', borderRadius: radius.md },
+  empty: { alignItems: 'center', gap: space.sm, paddingVertical: space.xxl, paddingHorizontal: space.xl, borderWidth: 1, borderStyle: 'dashed', borderRadius: radius.lg },
   tag: { borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: 6, paddingVertical: 2, alignSelf: 'flex-start' },
 });

@@ -84,7 +84,7 @@ export function MonthCalendar({
       </View>
       <View style={styles.row}>
         {weekdays.map((w, i) => (
-          <Txt key={i} variant="micro" color="textTertiary" caps style={styles.weekday}>
+          <Txt key={i} variant="micro" color="textTertiary" style={styles.weekday}>
             {w}
           </Txt>
         ))}

@@ -150,7 +150,7 @@ export function SetConfigEditor({ config, onChange, unilateral = false, showTrac
       </View>
 
       <View>
-        <Txt variant="label" color="textSecondary" caps style={{ marginBottom: space.sm }}>
+        <Txt variant="label" color="textSecondary" style={{ marginBottom: space.sm }}>
           {t('sets.warmups')}
         </Txt>
         {config.warmups.map((w, i) => (
@@ -192,7 +192,7 @@ function Total({ label, value }: { label: string; value: string }) {
       <Txt variant="number" tabular numberOfLines={1}>
         {value}
       </Txt>
-      <Txt variant="micro" color="textSecondary" caps numberOfLines={2}>
+      <Txt variant="micro" color="textSecondary" numberOfLines={2}>
         {label}
       </Txt>
     </View>
@@ -210,7 +210,7 @@ function OverrideEditor({ index, config, planned, onChange, onClose }: { index: 
   return (
     <View style={[styles.override, { borderColor: palette.accent, backgroundColor: palette.surface }]}>
       <View style={styles.overrideHead}>
-        <Txt variant="heading" caps style={styles.flex}>
+        <Txt variant="heading" style={styles.flex}>
           {t('sets.setLabel', { n: index + 1 })}
           {Object.keys(o).length ? ` · ${t('sets.overridden')}` : ''}
         </Txt>

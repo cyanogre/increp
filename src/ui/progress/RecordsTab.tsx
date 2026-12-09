@@ -37,7 +37,7 @@ export function RecordsTab({ sessions }: { sessions: WorkoutSession[] }) {
       .sort((a, b) => b.last - a.last);
   }, [q.data]);
 
-  if (q.data && groups.length === 0) return <EmptyState title={t('progress.noRecords')} />;
+  if (q.data && groups.length === 0) return <EmptyState mascot="lift" title={t('progress.noRecords')} />;
   return (
     <View style={{ gap: space.md }}>
       {groups.map((g) => (

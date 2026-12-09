@@ -29,7 +29,7 @@ export function TemplateCard({ info, onPress }: { info: TemplateInfo; onPress: (
     >
       <View style={styles.cardHead}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Txt variant="label" color="accentText" caps>
+          <Txt variant="label" color="accentText">
             {t(`programs.goal.${tpl.goal}`)} · {t(`programs.level.${tpl.level}`)}
           </Txt>
           <Txt variant="heading" numberOfLines={2}>

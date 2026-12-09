@@ -70,7 +70,7 @@ export function Header({
     return (
       <View style={styles.largeHeader}>
         <View style={styles.flex}>
-          <Txt variant="display" caps accessibilityRole="header" numberOfLines={1}>
+          <Txt variant="display" accessibilityRole="header" numberOfLines={1}>
             {title}
           </Txt>
           {subtitle ? (
@@ -88,7 +88,7 @@ export function Header({
       {back ? <IconButton icon={ChevronLeft} label={t('common.back')} onPress={goBack} /> : <View style={{ width: space.sm }} />}
       <View style={styles.flex}>
         {title ? (
-          <Txt variant="heading" caps numberOfLines={1} accessibilityRole="header">
+          <Txt variant="heading" numberOfLines={1} accessibilityRole="header">
             {title}
           </Txt>
         ) : null}
@@ -116,14 +116,18 @@ export function Section({
   style?: StyleProp<ViewStyle>;
   first?: boolean;
 }) {
+  const { palette } = useTheme();
   return (
     <View style={[{ marginTop: first ? space.sm : space.xxl }, style]}>
       {title || action ? (
         <View style={styles.sectionHead}>
           {title ? (
-            <Txt variant="label" color="textSecondary" caps accessibilityRole="header" style={styles.flex}>
-              {title}
-            </Txt>
+            <View style={[styles.flex, styles.sectionTitle]}>
+              <View style={[styles.sectionMark, { backgroundColor: palette.accent }]} />
+              <Txt variant="label" color="textSecondary" accessibilityRole="header" style={styles.flex}>
+                {title}
+              </Txt>
+            </View>
           ) : (
             <View style={styles.flex} />
           )}
@@ -141,7 +145,7 @@ export function Surface({ children, style, padded = true, tone = 'surface' }: { 
   return (
     <View
       style={[
-        { backgroundColor: palette[tone], borderRadius: radius.md, borderWidth: 1, borderColor: palette.line },
+        { backgroundColor: palette[tone], borderRadius: radius.lg, borderWidth: 1, borderColor: palette.line },
         padded && { padding: space.lg },
         style,
       ]}
@@ -179,5 +183,7 @@ const styles = StyleSheet.create({
   },
   actions: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   sectionHead: { flexDirection: 'row', alignItems: 'center', marginBottom: space.sm, minHeight: 24 },
+  sectionTitle: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  sectionMark: { width: 4, height: 14, borderRadius: 2 },
   footer: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: layout.screenPadding, paddingTop: space.md },
 });

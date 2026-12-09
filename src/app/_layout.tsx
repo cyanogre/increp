@@ -7,13 +7,11 @@ import { useFonts } from 'expo-font';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { BarlowCondensed_500Medium } from '@expo-google-fonts/barlow-condensed/500Medium';
-import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed/600SemiBold';
-import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
-import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
-import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
-import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
-import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
+import { Nunito_500Medium } from '@expo-google-fonts/nunito/500Medium';
+import { Nunito_600SemiBold } from '@expo-google-fonts/nunito/600SemiBold';
+import { Nunito_700Bold } from '@expo-google-fonts/nunito/700Bold';
+import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold';
+import { Nunito_900Black } from '@expo-google-fonts/nunito/900Black';
 import { initI18n } from '@/i18n';
 import { useApp } from '@/state/app';
 import { boot } from '@/state/boot';
@@ -22,6 +20,7 @@ import { Txt } from '@/ui/components/Text';
 import { Button } from '@/ui/components/Button';
 import { DialogHost, ToastHost } from '@/ui/components/Feedback';
 import { Wordmark } from '@/ui/brand/Logo';
+import { Mascot } from '@/ui/mascot/Mascot';
 import { space } from '@/ui/theme/tokens';
 
 initI18n('system');
@@ -29,13 +28,11 @@ void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    BarlowCondensed_500Medium,
-    BarlowCondensed_600SemiBold,
-    BarlowCondensed_700Bold,
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-    Inter_700Bold,
+    Nunito_500Medium,
+    Nunito_600SemiBold,
+    Nunito_700Bold,
+    Nunito_800ExtraBold,
+    Nunito_900Black,
   });
   const prefs = useApp((s) => s.prefs);
   const status = useApp((s) => s.status);
@@ -86,7 +83,8 @@ function BootScreen() {
   return (
     <View style={[styles.boot, { backgroundColor: palette.bg }]}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Wordmark size={34} />
+      <Mascot pose="lift" size={150} />
+      <Wordmark size={30} />
       {status === 'error' ? (
         <View style={styles.bootMsg}>
           <Txt variant="bodyStrong" color="danger" align="center">

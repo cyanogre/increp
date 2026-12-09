@@ -150,11 +150,11 @@ export default function ProgramDetail() {
     >
       <View style={styles.titleRow}>
         <Tag label={t(`programs.status.${p.status}`)} tone={tone} />
-        <Txt variant="label" color="textSecondary" caps>
+        <Txt variant="label" color="textSecondary">
           {t(`programs.goal.${p.goal}`)} · {t(`programs.level.${p.level}`)}
         </Txt>
       </View>
-      <Txt variant="display" caps accessibilityRole="header">
+      <Txt variant="display" accessibilityRole="header">
         {p.name}
       </Txt>
       {p.description ? (

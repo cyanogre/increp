@@ -309,7 +309,7 @@ export default function ExerciseDetail() {
         {data.data?.programs.length ? (
           data.data.programs.map((p) => (
             <View key={p.id} style={{ marginBottom: space.md }}>
-              <Txt variant="label" color="textSecondary" caps>
+              <Txt variant="label" color="textSecondary">
                 {p.name}
               </Txt>
               {p.days.map((d) => (

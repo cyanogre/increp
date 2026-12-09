@@ -295,7 +295,7 @@ function ActiveWorkout({ session }: { session: WorkoutSession }) {
           <View style={{ marginTop: space.lg }}>
             {paused ? (
               <View style={[styles.panel, { backgroundColor: palette.surface, borderColor: palette.line }]}>
-                <Txt variant="title" caps>
+                <Txt variant="title">
                   {t('workout.paused')}
                 </Txt>
                 <Txt color="textSecondary" align="center">
@@ -325,7 +325,7 @@ function ActiveWorkout({ session }: { session: WorkoutSession }) {
               </View>
             ) : (
               <View style={[styles.panel, { backgroundColor: palette.surface, borderColor: palette.line }]}>
-                <Txt variant="title" caps>
+                <Txt variant="title">
                   {t('workout.allDone')}
                 </Txt>
                 <Txt color="textSecondary" align="center">

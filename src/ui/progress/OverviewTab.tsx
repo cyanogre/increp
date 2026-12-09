@@ -192,7 +192,7 @@ function MuscleSection({ sessions, lookup, from, to }: { sessions: WorkoutSessio
         <Txt variant="small" align="center" color={selected ? 'text' : 'textSecondary'}>
           {selected ? t('progress.muscleSetsValue', { muscle: t(`taxonomy.muscles.${selected}`), value: f.num(selectedSets ?? 0, 1) }) : t('progress.tapMuscle')}
         </Txt>
-        <Txt variant="label" caps color="textSecondary" style={{ marginTop: space.sm }}>
+        <Txt variant="label" color="textSecondary" style={{ marginTop: space.sm }}>
           {t('progress.muscleSets')}
         </Txt>
         <GroupBars

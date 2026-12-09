@@ -62,7 +62,7 @@ export function FilterSheet({ visible, onClose, filters, onChange, resultCount, 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View style={styles.group}>
-      <Txt variant="label" color="textSecondary" caps style={{ marginBottom: space.sm }}>
+      <Txt variant="label" color="textSecondary" style={{ marginBottom: space.sm }}>
         {title}
       </Txt>
       {children}
