@@ -117,8 +117,9 @@ async function main() {
   mkdirSync(OUT_GEN, { recursive: true });
 
   const imageKeys = [...new Set(exercises.flatMap((e) => Object.values(e.images).filter(Boolean)))].sort();
-  log(`processing ${imageKeys.length} images at ${IMAGE_SIZE}px…`);
+  log(`processing ${imageKeys.length} images at ${IMAGE_SIZE}px (the first run downloads them and can take a few minutes)…`);
   let bytes = 0;
+  let done = 0;
   const missing = [];
   const queue = [...imageKeys];
   const worker = async () => {
@@ -132,6 +133,8 @@ async function main() {
       } catch (err) {
         missing.push(key);
       }
+      done++;
+      if (done % 100 === 0 || done === imageKeys.length) log(`images ${done}/${imageKeys.length}`);
     }
   };
   await Promise.all(Array.from({ length: 8 }, worker));
