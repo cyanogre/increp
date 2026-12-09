@@ -41,23 +41,32 @@ export function addMuscleSets(target: Record<string, number>, meta: ExerciseMeta
   }
 }
 
-export function groupTotals(muscleSets: Record<string, number>): Record<MuscleGroup, number> {
-  const out = Object.fromEntries(MUSCLE_GROUPS.map((g) => [g, 0])) as Record<MuscleGroup, number>;
-  // A set that hits two muscles of the same group should not count twice for
-  // the group, so group totals take the max contribution per exercise; at
-  // this aggregated level we approximate with the max muscle of the group plus
-  // half of the rest, which keeps groups comparable without double counting.
-  const byGroup: Record<string, number[]> = {};
-  for (const [m, v] of Object.entries(muscleSets)) {
+/**
+ * Weighted sets per muscle *group* for one exercise: a set counts 1 for a
+ * group when any primary muscle belongs to it, otherwise 0.5 when a secondary
+ * one does. A set never counts twice for the same group.
+ */
+export function addGroupSets(target: Record<string, number>, meta: ExerciseMeta | undefined, sets: number): void {
+  if (!meta || sets <= 0) return;
+  const weight: Record<string, number> = {};
+  for (const m of meta.secondaryMuscles) {
     const g = muscleGroupOf(m);
-    if (!g) continue;
-    (byGroup[g] ??= []).push(v);
+    if (g) weight[g] = Math.max(weight[g] ?? 0, SECONDARY_WEIGHT);
   }
-  for (const [g, values] of Object.entries(byGroup)) {
-    values.sort((a, b) => b - a);
-    const [first = 0, ...rest] = values;
-    out[g as MuscleGroup] = roundDecimals(first + rest.reduce((a, b) => a + b, 0) * 0.5, 1);
+  for (const m of meta.primaryMuscles) {
+    const g = muscleGroupOf(m);
+    if (g) weight[g] = PRIMARY_WEIGHT;
   }
+  for (const [g, w] of Object.entries(weight)) target[g] = (target[g] ?? 0) + w * sets;
+}
+
+export function emptyGroupTotals(): Record<MuscleGroup, number> {
+  return Object.fromEntries(MUSCLE_GROUPS.map((g) => [g, 0])) as Record<MuscleGroup, number>;
+}
+
+export function normalizeGroupTotals(raw: Record<string, number>): Record<MuscleGroup, number> {
+  const out = emptyGroupTotals();
+  for (const g of MUSCLE_GROUPS) out[g] = roundDecimals(raw[g] ?? 0, 1);
   return out;
 }
 
@@ -71,6 +80,7 @@ export interface DayAnalysis {
   estimatedSeconds: number;
   restSeconds: number;
   muscleSets: Record<string, number>;
+  groupSets: Record<MuscleGroup, number>;
   equipment: string[];
 }
 
@@ -82,6 +92,7 @@ export function analyzeDay(day: ProgramDay, lookup: MetaLookup, loadStep = 2.5):
   let estimated = 0;
   let rest = 0;
   const muscleSets: Record<string, number> = {};
+  const groupSets: Record<string, number> = {};
   const equipment = new Set<string>();
   day.exercises.forEach((pe, i) => {
     const meta = lookup(pe.exerciseId);
@@ -95,6 +106,7 @@ export function analyzeDay(day: ProgramDay, lookup: MetaLookup, loadStep = 2.5):
     if (i < day.exercises.length - 1) estimated += EXERCISE_TRANSITION_SECONDS;
     rest += sum.totalRestSeconds;
     addMuscleSets(muscleSets, meta, sum.setCount);
+    addGroupSets(groupSets, meta, sum.setCount);
     meta?.equipment.forEach((e) => equipment.add(e));
   });
   return {
@@ -107,6 +119,7 @@ export function analyzeDay(day: ProgramDay, lookup: MetaLookup, loadStep = 2.5):
     estimatedSeconds: estimated,
     restSeconds: rest,
     muscleSets,
+    groupSets: normalizeGroupTotals(groupSets),
     equipment: [...equipment].sort(),
   };
 }
@@ -125,13 +138,32 @@ export interface ProgramAnalysis {
   imbalances: Imbalance[];
 }
 
+/**
+ * Weekly weighted sets above which the builder shows an informative note.
+ * Groups made of several muscles (legs, back, arms, shoulders) naturally
+ * accumulate more sets than single-muscle groups.
+ */
+export const HIGH_GROUP_VOLUME: Record<MuscleGroup, number> = {
+  chest: 24,
+  back: 36,
+  shoulders: 30,
+  arms: 36,
+  forearms: 24,
+  core: 30,
+  glutes: 30,
+  legs: 36,
+  calves: 24,
+};
+
 const UPPER = new Set(['chest', 'back', 'shoulders', 'upper_arms', 'lower_arms']);
 
 export function analyzeProgram(days: ProgramDay[], lookup: MetaLookup, loadStep = 2.5): ProgramAnalysis {
   const analyses = days.map((d) => analyzeDay(d, lookup, loadStep));
   const weeklyMuscleSets: Record<string, number> = {};
   for (const a of analyses) for (const [m, v] of Object.entries(a.muscleSets)) weeklyMuscleSets[m] = (weeklyMuscleSets[m] ?? 0) + v;
-  const weeklyGroupSets = groupTotals(weeklyMuscleSets);
+  const weeklyGroupRaw: Record<string, number> = {};
+  for (const a of analyses) for (const [g, v] of Object.entries(a.groupSets)) weeklyGroupRaw[g] = (weeklyGroupRaw[g] ?? 0) + v;
+  const weeklyGroupSets = normalizeGroupTotals(weeklyGroupRaw);
   const equipment = [...new Set(analyses.flatMap((a) => a.equipment))].sort();
 
   // Push/pull balance for the upper body, counted per exercise force type.
@@ -160,7 +192,8 @@ export function analyzeProgram(days: ProgramDay[], lookup: MetaLookup, loadStep 
     }
   }
   for (const g of MUSCLE_GROUPS) {
-    if ((weeklyGroupSets[g] ?? 0) > 26) imbalances.push({ key: 'high_group_volume', params: { group: g, sets: weeklyGroupSets[g] } });
+    if ((weeklyGroupSets[g] ?? 0) > HIGH_GROUP_VOLUME[g])
+      imbalances.push({ key: 'high_group_volume', params: { group: g, sets: weeklyGroupSets[g] } });
   }
   const avg = analyses.length ? analyses.reduce((a, d) => a + d.estimatedSeconds, 0) / analyses.length : 0;
   return {

@@ -34,6 +34,8 @@ export function initI18n(pref: LocalePreference = 'system'): typeof i18next {
   const lng = resolveLanguage(pref);
   if (!initialized) {
     initialized = true;
+    // i18next's default export is the shared instance used by react-i18next.
+    // eslint-disable-next-line import/no-named-as-default-member
     void i18next.use(initReactI18next).init({
       resources: { es: { translation: es }, en: { translation: en } },
       lng,
@@ -43,6 +45,7 @@ export function initI18n(pref: LocalePreference = 'system'): typeof i18next {
       initAsync: false,
     });
   } else if (i18next.language !== lng) {
+    // eslint-disable-next-line import/no-named-as-default-member
     void i18next.changeLanguage(lng);
   }
   return i18next;

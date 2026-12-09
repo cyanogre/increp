@@ -205,7 +205,7 @@ export default function ExerciseDetail() {
       <Section title={t('exercise.habitual')} action={<Button label={t('common.edit')} variant="quiet" icon={Pencil} onPress={() => { setDraft(cfg ?? null); setConfigOpen(true); }} />}>
         {cfg ? (
           <Surface>
-            <Ladder steps={stepsFromPlan(cfgSets, (kg) => (kg == null ? null : f.weight(kg)))} compact height={70} timeBased={cfg.tracking === 'time'} />
+            <Ladder steps={stepsFromPlan(cfgSets, (kg) => (kg == null ? null : f.weight(kg)))} compact preview height={70} timeBased={cfg.tracking === 'time'} />
             <Txt variant="small" color="textSecondary" style={{ marginTop: space.sm }}>
               {t('sets.formula', { start: cfg.startReps, inc: cfg.repIncrement })} · {t('common.sets', { count: cfg.setCount })} · {t('sets.rest')} {f.rest(cfg.restSeconds)}
             </Txt>

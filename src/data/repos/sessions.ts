@@ -348,9 +348,29 @@ export async function exerciseHistory(
 
 /** Loads used last time for each work-set index (for pre-filling). */
 export async function lastLoads(db: Db, exerciseId: string): Promise<(number | null)[] | null> {
+  return (await lastLoadsContext(db, exerciseId))?.loads ?? null;
+}
+
+export interface LastLoads {
+  loads: (number | null)[];
+  /** Program and week of the session the loads come from (to undo week load modifiers). */
+  programId: string | null;
+  programWeek: number | null;
+}
+
+/** Work-set loads of the most recent completed session with the exercise. */
+export async function lastLoadsContext(db: Db, exerciseId: string): Promise<LastLoads | null> {
   const [last] = await exerciseHistory(db, exerciseId, { limit: 1 });
   if (!last) return null;
-  return last.sets.filter((s) => s.kind === 'work').map((s) => s.actual.load ?? s.planned.load ?? null);
+  const ctx = await db.first<{ program_id: string | null; program_week: number | null }>(
+    'SELECT program_id, program_week FROM workout_sessions WHERE id = ?',
+    [last.sessionId],
+  );
+  return {
+    loads: last.sets.filter((s) => s.kind === 'work').map((s) => s.actual.load ?? s.planned.load ?? null),
+    programId: ctx?.program_id ?? null,
+    programWeek: ctx?.program_week ?? null,
+  };
 }
 
 export async function countSessions(db: Db): Promise<number> {

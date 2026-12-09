@@ -37,6 +37,7 @@ export function SetConfigEditor({ config, onChange, unilateral = false, showTrac
         <Ladder
           steps={stepsFromPlan(planned, loadLabel)}
           timeBased={isTime}
+          preview
           height={150}
           onPressStep={(i) => (i >= workIndexOffset ? setEditing(i - workIndexOffset) : undefined)}
         />
@@ -191,7 +192,7 @@ function Total({ label, value }: { label: string; value: string }) {
       <Txt variant="number" tabular numberOfLines={1}>
         {value}
       </Txt>
-      <Txt variant="micro" color="textSecondary" caps numberOfLines={1}>
+      <Txt variant="micro" color="textSecondary" caps numberOfLines={2}>
         {label}
       </Txt>
     </View>

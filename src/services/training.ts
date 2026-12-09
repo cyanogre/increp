@@ -13,12 +13,13 @@ import {
   pendingTemporaryAdjustments,
   type StoredRecommendation,
 } from '@/data/repos/recommendations';
-import { lastLoads, saveSession } from '@/data/repos/sessions';
+import { lastLoadsContext, saveSession } from '@/data/repos/sessions';
 import type { Preferences } from '@/data/repos/preferences';
 import { applyWeekModifier, defaultSetConfiguration } from '@/domain/ladder';
 import { applyRecommendation } from '@/domain/progression';
 import type { RecordEvaluation } from '@/domain/records';
-import type { Exercise, Program, SetConfiguration, WorkoutSession } from '@/domain/types';
+import type { Exercise, Program, SetConfiguration, WeekModifier, WorkoutSession } from '@/domain/types';
+import { roundToStep } from '@/domain/units';
 import type { CreateSessionInput, PlanItem } from '@/domain/workout';
 
 export interface PlannedSession extends CreateSessionInput {
@@ -28,6 +29,28 @@ export interface PlannedSession extends CreateSessionInput {
 
 type NameOf = (exerciseId: string) => string;
 
+interface WeekContext {
+  program: Program;
+  mod: WeekModifier | null;
+  loadStepKg: number;
+}
+
+/**
+ * Loads remembered from the last session are scaled by the current week's
+ * load percentage, undoing the percentage of the week they were lifted in
+ * (so a deload week at 90 % does not drag the following weeks down).
+ */
+export function scalePrefill(
+  loads: (number | null)[],
+  fromPercent: number,
+  toPercent: number,
+  loadStepKg: number,
+): (number | null)[] {
+  if (fromPercent === toPercent || fromPercent <= 0) return loads;
+  const f = toPercent / fromPercent;
+  return loads.map((l) => (l == null || l <= 0 ? l : Math.max(0, roundToStep(l * f, loadStepKg))));
+}
+
 async function planItem(
   db: Db,
   exerciseId: string,
@@ -35,6 +58,7 @@ async function planItem(
   programExerciseId: string | null,
   config: SetConfiguration,
   temporaryIds: string[],
+  week?: WeekContext,
 ): Promise<PlanItem> {
   let cfg = config;
   const temp = await pendingTemporaryAdjustments(db, exerciseId, programExerciseId);
@@ -42,7 +66,20 @@ async function planItem(
     cfg = applyRecommendation(cfg, temp.changes);
     temporaryIds.push(...temp.ids);
   }
-  const prefill = cfg.startLoad == null ? await lastLoads(db, exerciseId) : null;
+  let prefill: (number | null)[] | null = null;
+  if (cfg.startLoad == null) {
+    const last = await lastLoadsContext(db, exerciseId);
+    if (last) {
+      prefill = last.loads;
+      if (week) {
+        const from =
+          last.programId === week.program.id && last.programWeek
+            ? (week.program.weekPlan[last.programWeek - 1]?.loadPercent ?? 100)
+            : 100;
+        prefill = scalePrefill(prefill, from, week.mod?.loadPercent ?? 100, week.loadStepKg);
+      }
+    }
+  }
   return { exerciseId, exerciseName: name, programExerciseId, config: cfg, prefillLoads: prefill ?? undefined };
 }
 
@@ -62,7 +99,7 @@ export async function planProgramDay(
   const items: PlanItem[] = [];
   for (const pe of day.exercises) {
     const config = applyWeekModifier(pe.config, mod, loadStepKg);
-    items.push(await planItem(db, pe.exerciseId, nameOf(pe.exerciseId), pe.id, config, temporaryIds));
+    items.push(await planItem(db, pe.exerciseId, nameOf(pe.exerciseId), pe.id, config, temporaryIds, { program, mod, loadStepKg }));
   }
   return {
     name: `${program.name} · ${day.name}`,

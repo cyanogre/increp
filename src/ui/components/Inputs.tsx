@@ -237,9 +237,15 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 9999, decima
             />
           ) : (
             <View style={styles.valueRow}>
-              <Txt variant={big ? 'title' : 'number'} tabular numberOfLines={1}>
-                {value == null ? nullLabel : fmt(value)}
-              </Txt>
+              {value == null && nullLabel.length > 3 ? (
+                <Txt variant="smallStrong" color="textSecondary" align="center" numberOfLines={2}>
+                  {nullLabel}
+                </Txt>
+              ) : (
+                <Txt variant={big ? 'title' : 'number'} tabular numberOfLines={1}>
+                  {value == null ? nullLabel : fmt(value)}
+                </Txt>
+              )}
               {unit && value != null ? (
                 <Txt variant="micro" color="textSecondary">
                   {unit}

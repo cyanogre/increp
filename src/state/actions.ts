@@ -77,3 +77,62 @@ export async function addExerciseToProgramDay(programId: string, dayId: string, 
   await saveProgram(db, { ...p, days });
   useApp.getState().touch();
 }
+
+// ---------------------------------------------------------------------------
+// Programs
+// ---------------------------------------------------------------------------
+
+/** Create an independent user program from an official template. */
+export async function createProgramFromTemplate(templateId: string): Promise<{ id: string; missing: string[] }> {
+  const { getTemplate, templateToProgramInput } = await import('@/content/programs');
+  const { saveProgram } = await import('@/data/repos/programs');
+  const tpl = getTemplate(templateId);
+  if (!tpl) throw new Error('template_not_found');
+  const byId = useLibrary.getState().byId;
+  const { input, missing } = templateToProgramInput(tpl, i18n.language, (id) => byId.has(id));
+  const id = await saveProgram(getDb(), input);
+  useApp.getState().touch();
+  return { id, missing };
+}
+
+export async function changeProgramStatus(id: string, status: Program['status']) {
+  const { setProgramStatus } = await import('@/data/repos/programs');
+  await setProgramStatus(getDb(), id, status);
+  useApp.getState().touch();
+}
+
+function fileSlug(name: string) {
+  return (
+    name
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 40) || 'program'
+  );
+}
+
+export async function exportProgram(program: Program) {
+  const { programToFile } = await import('@/data/repos/programs');
+  const { exportTextFile, timestampForFile } = await import('@/services/files');
+  const content = JSON.stringify(programToFile(program), null, 2);
+  await exportTextFile(`increp-${fileSlug(program.name)}-${timestampForFile()}.json`, content, 'application/json');
+}
+
+/** Pick a program file and import it. Returns null when the user cancels. */
+export async function importProgramFromFile(): Promise<{ id: string; missingExercises: string[] } | null> {
+  const { importProgramFile } = await import('@/data/repos/programs');
+  const { pickTextFile } = await import('@/services/files');
+  const text = await pickTextFile(['application/json', 'text/plain', '*/*']);
+  if (text == null) return null;
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new Error('invalid_program_file');
+  }
+  const res = await importProgramFile(getDb(), raw);
+  useApp.getState().touch();
+  return res;
+}

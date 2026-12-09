@@ -10,7 +10,7 @@ import { Check, Minus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import type { PlannedSet, SessionSet } from '@/domain/types';
 import { useTheme } from '../theme/ThemeProvider';
-import { radius, space } from '../theme/tokens';
+import { radius } from '../theme/tokens';
 import { Txt } from './Text';
 
 export type StepState = 'pending' | 'current' | 'done' | 'partial' | 'skipped';
@@ -33,12 +33,14 @@ export interface LadderProps {
   timeBased?: boolean;
   showLoads?: boolean;
   onPressStep?: (index: number) => void;
+  /** Planning preview: pending steps are tinted so the shape reads clearly. */
+  preview?: boolean;
   testID?: string;
 }
 
 const GAP = 4;
 
-export function Ladder({ steps, height = 132, compact, timeBased, showLoads = true, onPressStep, testID }: LadderProps) {
+export function Ladder({ steps, height = 132, compact, timeBased, showLoads = true, onPressStep, preview, testID }: LadderProps) {
   const [width, setWidth] = useState(0);
   const { t } = useTranslation();
   const work = steps.filter((s) => s.kind === 'work');
@@ -75,6 +77,7 @@ export function Ladder({ steps, height = 132, compact, timeBased, showLoads = tr
               compact={!!compact}
               timeBased={!!timeBased}
               showLoad={showLoads && !compact}
+              preview={!!preview}
               onPress={onPressStep ? () => onPressStep(i) : undefined}
             />
           ))
@@ -83,7 +86,7 @@ export function Ladder({ steps, height = 132, compact, timeBased, showLoads = tr
   );
 }
 
-function Step({ step, index, width, height, compact, timeBased, showLoad, onPress }: { step: LadderStep; index: number; width: number; height: number; compact: boolean; timeBased: boolean; showLoad: boolean; onPress?: () => void }) {
+function Step({ step, index, width, height, compact, timeBased, showLoad, preview, onPress }: { step: LadderStep; index: number; width: number; height: number; compact: boolean; timeBased: boolean; showLoad: boolean; preview: boolean; onPress?: () => void }) {
   const { palette, reduceMotion } = useTheme();
   const { t } = useTranslation();
   const filled = step.state === 'done' || step.state === 'partial';
@@ -104,7 +107,19 @@ function Step({ step, index, width, height, compact, timeBased, showLoad, onPres
   const isWarm = step.kind === 'warmup';
   const current = step.state === 'current';
   const skipped = step.state === 'skipped';
-  const borderColor = current ? palette.accent : skipped ? palette.line : filled ? palette.stepDone : palette.stepPendingLine;
+  const tinted = preview && step.state === 'pending';
+  const borderColor = current
+    ? palette.accent
+    : skipped
+      ? palette.line
+      : filled
+        ? palette.stepDone
+        : tinted
+          ? isWarm
+            ? palette.lineStrong
+            : palette.accentMuted
+          : palette.stepPendingLine;
+  const pendingBg = tinted ? (isWarm ? palette.surfaceAlt : palette.accentMuted) : palette.stepPending;
   const fillColor = step.state === 'partial' ? palette.stepPartial : palette.stepDone;
   const repsLabel = step.state === 'partial' && step.actualReps != null ? `${step.actualReps}/${step.reps}` : String(step.reps);
   const stateLabel = t(`workout.status${step.state === 'current' ? 'Current' : step.state.charAt(0).toUpperCase() + step.state.slice(1)}`);
@@ -131,7 +146,7 @@ function Step({ step, index, width, height, compact, timeBased, showLoad, onPres
             borderColor,
             borderWidth: current ? 2 : 1,
             borderStyle: step.added ? 'dashed' : 'solid',
-            backgroundColor: skipped ? palette.stepSkipped : palette.stepPending,
+            backgroundColor: skipped ? palette.stepSkipped : pendingBg,
             opacity: isWarm && !filled && !current ? 0.75 : 1,
           },
         ]}

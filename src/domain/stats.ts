@@ -5,7 +5,7 @@
  * growth metrics are produced: there is not enough information to compute
  * them reasonably.
  */
-import { addMuscleSets, groupTotals, type MetaLookup } from './analysis';
+import { addGroupSets, addMuscleSets, normalizeGroupTotals, type MetaLookup } from './analysis';
 import type { MuscleGroup } from './taxonomy';
 import type { SessionExercise, WorkoutSession } from './types';
 import { estimateOneRepMax, roundDecimals } from './units';
@@ -108,7 +108,9 @@ export function muscleWorkload(sessions: WorkoutSession[], lookup: MetaLookup): 
 }
 
 export function groupWorkload(sessions: WorkoutSession[], lookup: MetaLookup): Record<MuscleGroup, number> {
-  return groupTotals(muscleWorkload(sessions, lookup));
+  const out: Record<string, number> = {};
+  for (const s of sessions) for (const e of s.exercises) addGroupSets(out, lookup(e.exerciseId), performedWorkSets(e).length);
+  return normalizeGroupTotals(out);
 }
 
 /** Average number of sessions per week in which each group got ≥1 set. */
@@ -126,8 +128,8 @@ export function groupFrequency(
       if (performedWorkSets(e).length === 0) continue;
       const meta = lookup(e.exerciseId);
       const load: Record<string, number> = {};
-      addMuscleSets(load, meta, 1);
-      for (const [g, v] of Object.entries(groupTotals(load))) if (v >= 1) groups.add(g);
+      addGroupSets(load, meta, 1);
+      for (const [g, v] of Object.entries(load)) if (v >= 1) groups.add(g);
     }
     groups.forEach((g) => (counts[g] = (counts[g] ?? 0) + 1));
   }

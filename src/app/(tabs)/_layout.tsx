@@ -9,9 +9,12 @@ export default function TabsLayout() {
   const { palette } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const icon =
-    (Icon: typeof House) =>
-    ({ color, focused }: { color: unknown; focused: boolean }) => <Icon size={22} color={typeof color === 'string' ? color : palette.textSecondary} strokeWidth={focused ? 2.5 : 2} />;
+  const icon = (Icon: typeof House) => {
+    const TabIcon = ({ color, focused }: { color: unknown; focused: boolean }) => (
+      <Icon size={22} color={typeof color === 'string' ? color : palette.textSecondary} strokeWidth={focused ? 2.5 : 2} />
+    );
+    return TabIcon;
+  };
   return (
     <Tabs
       screenOptions={{

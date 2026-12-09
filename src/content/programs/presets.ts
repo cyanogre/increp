@@ -55,10 +55,16 @@ export const W = {
   /** One more rep at the bottom of every ladder. */
   buildReps: () => mod('build', { repsDelta: 1 }),
   /** Heavier, shorter ladders. */
-  peak: () => mod('peak', { repsDelta: -1, loadPercent: 102.5, rirDelta: -1 }),
+  peak: () => mod('peak', { repsDelta: -1, loadPercent: 105, rirDelta: -1 }),
   deload: () => mod('deload', { setsDelta: -1, loadPercent: 90, rirDelta: 1 }),
 };
 
 export function plan(...parts: [number, () => WeekModifier][]): WeekModifier[] {
   return parts.flatMap(([n, f]) => Array.from({ length: n }, f));
 }
+
+export function ex(exercise: string, config: Partial<SetConfiguration>, notes?: { es: string; en: string }) {
+  return notes ? { exercise, config, notes } : { exercise, config };
+}
+
+export const loc = (es: string, en: string) => ({ es, en });
