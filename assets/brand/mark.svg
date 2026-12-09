@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- INCREP mark (original artwork): a staircase whose last tread keeps rising.
+       Source of truth for scripts/brand/render-icons.mjs and src/ui/brand/Logo.tsx. -->
+  <path d="M200 776V632H376V488H552V344L824 248V776Z" fill="#C5FA49"/>
+</svg>

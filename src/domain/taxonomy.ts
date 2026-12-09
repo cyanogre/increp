@@ -137,6 +137,7 @@ export interface EquipmentProfileSeed {
 export const DEFAULT_EQUIPMENT_PROFILES: EquipmentProfileSeed[] = [
   { key: 'gym', equipment: ALL_EQUIPMENT },
   { key: 'home', equipment: ['dumbbell', 'resistance_band', 'loop_band', 'flat_bench'] },
+  { key: 'travel', equipment: ['dumbbell', 'cable', 'flat_bench', 'lat_pulldown_machine', 'leg_press', 'chest_press_machine', 'seated_row_machine', 'treadmill', 'stationary_bike'] },
   { key: 'outdoor', equipment: ['pull_up_bar', 'dip_station'] },
 ];
 

@@ -237,6 +237,13 @@ const en: Resources = {
     replace: 'Replace exercise',
     totals: 'Summary',
     imbalances: 'Notes',
+    imbalance: {
+      push_pull: 'Upper-body pushing and pulling are uneven ({{push}} push sets vs {{pull}} pull sets per week). It may be intentional; if not, consider balancing them.',
+      quad_posterior: 'Quadriceps get considerably more work than the posterior chain ({{quads}} vs {{posterior}} estimated sets). Consider adding hamstring or glute work.',
+      missing_group: 'There is no direct {{group}} work this week.',
+      high_group_volume: '{{group}} adds up to about {{sets}} estimated weekly sets. That is a high volume: check it fits your recovery.',
+      chest_back: 'Chest and back have very different weekly volumes.',
+    },
     noImbalances: 'Balanced distribution for what this program includes.',
     saveError: 'Check the highlighted values before saving.',
     dragHint: 'Long-press and drag to reorder',
@@ -641,6 +648,7 @@ const en: Resources = {
     presetProfiles: {
       gym: 'My gym',
       home: 'My home',
+      travel: 'Holiday gym',
       outdoor: 'Outdoors',
     },
     exclusions: 'Excluded exercises',

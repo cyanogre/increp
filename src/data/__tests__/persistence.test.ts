@@ -354,10 +354,10 @@ describe('preferences and equipment profiles', () => {
     expect(p.textScale).toBe(1);
   });
   it('profiles: seed once, edit, single active', async () => {
-    await seedDefaultProfiles(db, { gym: 'Mi gimnasio', home: 'Mi casa', outdoor: 'Aire libre' });
+    await seedDefaultProfiles(db, { gym: 'Mi gimnasio', home: 'Mi casa', travel: 'Gimnasio de vacaciones', outdoor: 'Aire libre' });
     await seedDefaultProfiles(db, { gym: 'X' });
     let ps = await listProfiles(db);
-    expect(ps.map((p) => p.name)).toEqual(['Mi gimnasio', 'Mi casa', 'Aire libre']);
+    expect(ps.map((p) => p.name)).toEqual(['Mi gimnasio', 'Mi casa', 'Gimnasio de vacaciones', 'Aire libre']);
     const id = await saveProfile(db, { name: 'Vacaciones', equipment: ['dumbbell', 'not_real'] });
     await setActiveProfile(db, id);
     ps = await listProfiles(db);

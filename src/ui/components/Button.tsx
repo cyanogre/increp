@@ -1,0 +1,150 @@
+import type { ComponentType, ReactNode } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import type { LucideProps } from 'lucide-react-native';
+import { useTheme } from '../theme/ThemeProvider';
+import { radius, space, touch } from '../theme/tokens';
+import { Txt } from './Text';
+
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'quiet';
+export type ButtonSize = 'md' | 'lg' | 'xl';
+
+export interface ButtonProps {
+  label: string;
+  onPress?: () => void;
+  onLongPress?: () => void;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  icon?: ComponentType<LucideProps>;
+  iconRight?: ComponentType<LucideProps>;
+  disabled?: boolean;
+  loading?: boolean;
+  full?: boolean;
+  style?: StyleProp<ViewStyle>;
+  accessibilityHint?: string;
+  testID?: string;
+  children?: ReactNode;
+}
+
+const HEIGHT: Record<ButtonSize, number> = { md: touch.min, lg: touch.large, xl: touch.xl };
+
+export function Button({
+  label,
+  onPress,
+  onLongPress,
+  variant = 'primary',
+  size = 'md',
+  icon: Icon,
+  iconRight: IconRight,
+  disabled,
+  loading,
+  full,
+  style,
+  accessibilityHint,
+  testID,
+  children,
+}: ButtonProps) {
+  const { palette } = useTheme();
+  const colors = {
+    primary: { bg: palette.accent, fg: palette.onAccent, border: palette.accent, pressed: palette.stepPartial },
+    secondary: { bg: palette.surface, fg: palette.text, border: palette.lineStrong, pressed: palette.surfacePressed },
+    ghost: { bg: 'transparent', fg: palette.text, border: palette.lineStrong, pressed: palette.surfacePressed },
+    quiet: { bg: 'transparent', fg: palette.accentText, border: 'transparent', pressed: palette.surfacePressed },
+    danger: { bg: 'transparent', fg: palette.danger, border: palette.danger, pressed: palette.surfacePressed },
+  }[variant];
+  const fg = disabled ? palette.textTertiary : colors.fg;
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ disabled: !!disabled, busy: !!loading }}
+      disabled={disabled || loading}
+      onPress={onPress}
+      onLongPress={onLongPress}
+      style={({ pressed }) => [
+        styles.base,
+        {
+          minHeight: HEIGHT[size],
+          backgroundColor: pressed ? colors.pressed : disabled && variant === 'primary' ? palette.surfacePressed : colors.bg,
+          borderColor: disabled ? palette.line : colors.border,
+          paddingHorizontal: size === 'md' ? space.lg : space.xl,
+          alignSelf: full ? 'stretch' : 'auto',
+        },
+        style,
+      ]}
+    >
+      {loading ? (
+        <ActivityIndicator color={fg} />
+      ) : (
+        <View style={styles.row}>
+          {Icon ? <Icon size={size === 'md' ? 18 : 22} color={fg} strokeWidth={2.25} /> : null}
+          <Txt variant={size === 'md' ? 'bodyStrong' : 'heading'} caps={size !== 'md'} style={{ color: fg }} numberOfLines={1}>
+            {label}
+          </Txt>
+          {children}
+          {IconRight ? <IconRight size={size === 'md' ? 18 : 22} color={fg} strokeWidth={2.25} /> : null}
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+export interface IconButtonProps {
+  icon: ComponentType<LucideProps>;
+  label: string;
+  onPress?: () => void;
+  onLongPress?: () => void;
+  size?: number;
+  color?: string;
+  active?: boolean;
+  disabled?: boolean;
+  bordered?: boolean;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+}
+
+export function IconButton({ icon: Icon, label, onPress, onLongPress, size = touch.min, color, active, disabled, bordered, style, testID }: IconButtonProps) {
+  const { palette } = useTheme();
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled, selected: !!active }}
+      disabled={disabled}
+      hitSlop={size < touch.min ? (touch.min - size) / 2 : 0}
+      onPress={onPress}
+      onLongPress={onLongPress}
+      style={({ pressed }) => [
+        {
+          width: size,
+          height: size,
+          borderRadius: radius.md,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: active ? palette.accent : pressed ? palette.surfacePressed : 'transparent',
+          borderWidth: bordered ? 1 : 0,
+          borderColor: palette.lineStrong,
+        },
+        style,
+      ]}
+    >
+      <Icon
+        size={Math.round(size * 0.46)}
+        color={disabled ? palette.textTertiary : active ? palette.onAccent : (color ?? palette.text)}
+        strokeWidth={2.25}
+      />
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  base: {
+    borderRadius: radius.md,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+});

@@ -235,6 +235,13 @@ const es = {
     replace: 'Sustituir ejercicio',
     totals: 'Resumen',
     imbalances: 'Observaciones',
+    imbalance: {
+      push_pull: 'Empuje y tracción del tren superior están descompensados ({{push}} series de empuje frente a {{pull}} de tracción por semana). Puede ser intencionado; si no, valora equilibrarlos.',
+      quad_posterior: 'Los cuádriceps reciben bastante más trabajo que la cadena posterior ({{quads}} frente a {{posterior}} series estimadas). Valora añadir trabajo de isquios o glúteos.',
+      missing_group: 'No hay trabajo directo de {{group}} en la semana.',
+      high_group_volume: '{{group}} acumula unas {{sets}} series semanales estimadas. Es un volumen alto: comprueba que encaja con tu recuperación.',
+      chest_back: 'Pecho y espalda tienen volúmenes semanales muy distintos.',
+    },
     noImbalances: 'Distribución equilibrada para lo que incluye el programa.',
     saveError: 'Revisa los valores marcados antes de guardar.',
     dragHint: 'Mantén pulsado y arrastra para reordenar',
@@ -639,6 +646,7 @@ const es = {
     presetProfiles: {
       gym: 'Mi gimnasio',
       home: 'Mi casa',
+      travel: 'Gimnasio de vacaciones',
       outdoor: 'Al aire libre',
     },
     exclusions: 'Ejercicios excluidos',
