@@ -274,6 +274,23 @@ export async function listSessions(
   return loadByRows(db, rows);
 }
 
+/**
+ * The latest completed session equivalent to `s` (same program day) that
+ * started before it. Free workouts have no equivalent.
+ */
+export async function previousEquivalentSession(
+  db: Db,
+  s: Pick<WorkoutSession, 'id' | 'programDayId' | 'startedAt'>,
+): Promise<WorkoutSession | null> {
+  if (!s.programDayId) return null;
+  const rows = await db.all<SessionRow>(
+    `SELECT * FROM workout_sessions WHERE program_day_id = ? AND status = 'completed' AND id <> ? AND started_at < ?
+     ORDER BY started_at DESC LIMIT 1`,
+    [s.programDayId, s.id, s.startedAt],
+  );
+  return (await loadByRows(db, rows))[0] ?? null;
+}
+
 export async function deleteSession(db: Db, id: string): Promise<string[]> {
   return db.transaction(async (tx) => {
     const exIds = (

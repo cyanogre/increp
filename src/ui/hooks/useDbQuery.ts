@@ -14,11 +14,13 @@ const sameKey = (a: readonly unknown[], b: readonly unknown[]) => a.length === b
  * Runs an async DB read and re-runs it whenever persisted data changes
  * (`revision`), the dependencies change or `reload()` is called. While a new
  * read is in flight the previous data stays visible (no flicker) and
- * `loading` is true.
+ * `loading` is true. Pass `{ live: false }` to ignore data changes.
  */
-export function useDbQuery<T>(fn: (db: Db) => Promise<T>, deps: DependencyList) {
+export function useDbQuery<T>(fn: (db: Db) => Promise<T>, deps: DependencyList, opts: { live?: boolean } = {}) {
   const db = useApp((s) => s.db);
-  const revision = useApp((s) => s.revision);
+  const appRevision = useApp((s) => s.revision);
+  // `live: false` reads once per dependency change (snapshots, e.g. "before" values).
+  const revision = opts.live === false ? 0 : appRevision;
   const [nonce, setNonce] = useState(0);
   const [result, setResult] = useState<QueryResult<T> | null>(null);
   const fnRef = useRef(fn);

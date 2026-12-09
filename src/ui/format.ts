@@ -62,6 +62,7 @@ export function makeFormatter(lang: string, unit: WeightUnit, t: (k: string) => 
     volume: (v) => `${nf0.format(Math.round(toDisplayWeight(v, unit)))} ${unit}`,
     clock,
     duration: (s) => {
+      if (s < 60) return `${Math.max(0, Math.round(s))} s`;
       const m = Math.round(s / 60);
       if (m < 60) return `${m} min`;
       return `${Math.floor(m / 60)} h ${pad(m % 60)} min`;

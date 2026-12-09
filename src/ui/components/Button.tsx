@@ -23,6 +23,10 @@ export interface ButtonProps {
   accessibilityHint?: string;
   testID?: string;
   children?: ReactNode;
+  /** Uppercase label. Defaults to true for lg/xl buttons. */
+  caps?: boolean;
+  /** Screen-reader label when it should differ from the visible one. */
+  accessibilityLabel?: string;
 }
 
 const HEIGHT: Record<ButtonSize, number> = { md: touch.min, lg: touch.large, xl: touch.xl };
@@ -42,6 +46,8 @@ export function Button({
   accessibilityHint,
   testID,
   children,
+  caps,
+  accessibilityLabel,
 }: ButtonProps) {
   const { palette } = useTheme();
   const colors = {
@@ -56,7 +62,7 @@ export function Button({
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!disabled, busy: !!loading }}
       disabled={disabled || loading}
@@ -79,7 +85,7 @@ export function Button({
       ) : (
         <View style={styles.row}>
           {Icon ? <Icon size={size === 'md' ? 18 : 22} color={fg} strokeWidth={2.25} /> : null}
-          <Txt variant={size === 'md' ? 'bodyStrong' : 'heading'} caps={size !== 'md'} style={{ color: fg }} numberOfLines={1}>
+          <Txt variant={size === 'md' ? 'bodyStrong' : 'heading'} caps={caps ?? size !== 'md'} style={{ color: fg }} numberOfLines={1}>
             {label}
           </Txt>
           {children}

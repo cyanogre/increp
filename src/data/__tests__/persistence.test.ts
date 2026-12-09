@@ -37,7 +37,7 @@ import {
   pendingTemporaryAdjustments,
   resolveRecommendation,
 } from '../repos/recommendations';
-import { deleteSession, exerciseHistory, getOpenSession, lastLoads, listSessions, loadSession, saveSession } from '../repos/sessions';
+import { deleteSession, exerciseHistory, getOpenSession, lastLoads, listSessions, loadSession, previousEquivalentSession, saveSession } from '../repos/sessions';
 import { openMemoryDb } from './nodeDb';
 
 function ex(sourceId: string, over: Partial<CatalogExercise> = {}): CatalogExercise {
@@ -300,12 +300,33 @@ describe('sessions: autosave, recovery and history', () => {
   });
 });
 
+describe('session summary data', () => {
+  it('finds the previous equivalent session (same program day) only', async () => {
+    const a = await completedSession(repdbId('bench'), 60, 10_000, { dayId: 'day-a' });
+    await completedSession(repdbId('bench'), 60, 20_000, { dayId: 'day-b' });
+    const c = await completedSession(repdbId('bench'), 62.5, 30_000_000, { dayId: 'day-a' });
+    expect((await previousEquivalentSession(db, c))?.id).toBe(a.id);
+    expect(await previousEquivalentSession(db, a)).toBeNull();
+    expect(await previousEquivalentSession(db, { ...c, programDayId: null })).toBeNull();
+  });
+
+  it('stores the optional session RPE without touching the sets', async () => {
+    const s = await completedSession(repdbId('bench'), 60, 40_000_000);
+    await saveSession(db, { ...s, sessionRpe: 7 });
+    const back = await loadSession(db, s.id);
+    expect(back?.sessionRpe).toBe(7);
+    expect(back?.exercises[0].sets.map((x) => x.status)).toEqual(s.exercises[0].sets.map((x) => x.status));
+  });
+});
+
 describe('records and recommendations', () => {
   it('stores baselines, detects improvements and rebuilds after deletions', async () => {
     const s1 = await completedSession(repdbId('bench'), 60, 1_000);
-    expect((await recordSession(db, s1)).length).toBe(0);
+    const first = await recordSession(db, s1);
+    expect(first.length).toBeGreaterThan(0);
+    expect(first.every((r) => !r.improved && r.previous == null)).toBe(true);
     const s2 = await completedSession(repdbId('bench'), 65, 2_000_000);
-    const improved = await recordSession(db, s2);
+    const improved = (await recordSession(db, s2)).filter((r) => r.improved);
     expect(improved.map((r) => r.candidate.type)).toContain('max_load');
     expect((await bestRecords(db, repdbId('bench'))).find((r) => r.type === 'max_load')?.value).toBe(65);
     await deleteSession(db, s2.id);

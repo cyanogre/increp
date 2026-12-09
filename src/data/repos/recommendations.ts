@@ -179,6 +179,21 @@ export async function resolveRecommendation(
   ]);
 }
 
+/**
+ * The configuration a recommendation would change right now: the program slot,
+ * or the exercise's habitual configuration for free workouts.
+ */
+export async function recommendationBase(
+  db: Db,
+  rec: Pick<StoredRecommendation, 'programExerciseId' | 'exerciseId'>,
+): Promise<SetConfiguration | null> {
+  if (rec.programExerciseId) {
+    const pe = await getProgramExercise(db, rec.programExerciseId);
+    if (pe) return pe.config;
+  }
+  return (await getExerciseDefault(db, rec.exerciseId)) ?? (await exerciseHistory(db, rec.exerciseId, { limit: 1 }))[0]?.config ?? null;
+}
+
 /** Accepted temporary adjustments not yet used by a session. */
 export async function pendingTemporaryAdjustments(
   db: Db,

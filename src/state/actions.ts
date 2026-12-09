@@ -4,7 +4,7 @@
  */
 import i18n from '@/i18n';
 import { getProgram } from '@/data/repos/programs';
-import type { Program } from '@/domain/types';
+import type { Program, SetConfiguration, WorkoutSession } from '@/domain/types';
 import { habitualConfig, planProgramDay, planSingleExercise } from '@/services/training';
 import { getDb, loadStepKg, useApp } from './app';
 import { exerciseName, useLibrary } from './library';
@@ -135,4 +135,68 @@ export async function importProgramFromFile(): Promise<{ id: string; missingExer
   const res = await importProgramFile(getDb(), raw);
   useApp.getState().touch();
   return res;
+}
+
+// ---------------------------------------------------------------------------
+// Finishing a workout
+// ---------------------------------------------------------------------------
+
+/** Finish the open session: persist, records, recommendations, program advance. */
+export async function finishWorkout(): Promise<boolean> {
+  const { closeSession } = await import('@/services/training');
+  const { cancelRestNotification } = await import('@/services/feedback');
+  const { useSummary } = await import('./summary');
+  const w = useWorkout.getState();
+  const finished = w.dispatch({ type: 'finish' });
+  if (!finished || finished.status !== 'completed') return false;
+  await w.flush();
+  const prefs = useApp.getState().prefs;
+  const result = await closeSession(getDb(), finished, {
+    progressionEnabled: prefs.progressionEnabled,
+    loadStepKg: loadStepKg(prefs),
+    maxLastSetReps: prefs.maxLastSetReps,
+  });
+  await cancelRestNotification();
+  useSummary.getState().set(finished, result);
+  useWorkout.getState().clear();
+  useApp.getState().touch();
+  return true;
+}
+
+/** Discard the open session. It is kept as "abandoned" (never counted). */
+export async function abandonWorkout(): Promise<void> {
+  const { closeSession } = await import('@/services/training');
+  const { cancelRestNotification } = await import('@/services/feedback');
+  const w = useWorkout.getState();
+  const s = w.dispatch({ type: 'abandon' });
+  await w.flush();
+  if (s) {
+    const prefs = useApp.getState().prefs;
+    await closeSession(getDb(), s, { progressionEnabled: false, loadStepKg: loadStepKg(prefs), maxLastSetReps: prefs.maxLastSetReps });
+  }
+  await cancelRestNotification();
+  useWorkout.getState().clear();
+  useApp.getState().touch();
+}
+
+// ---------------------------------------------------------------------------
+// Progression recommendations
+// ---------------------------------------------------------------------------
+
+/** Accept, reject or modify a recommendation. Nothing changes without this call. */
+export async function resolveRecommendationById(
+  id: string,
+  decision: 'accepted' | 'rejected' | 'modified',
+  changes?: Partial<SetConfiguration>,
+): Promise<void> {
+  const { resolveRecommendation } = await import('@/data/repos/recommendations');
+  await resolveRecommendation(getDb(), id, decision, changes);
+  useApp.getState().touch();
+}
+
+/** Save the optional session RPE asked on the summary screen. */
+export async function saveSessionRpe(session: WorkoutSession, rpe: number | null): Promise<void> {
+  const { saveSession } = await import('@/data/repos/sessions');
+  await saveSession(getDb(), { ...session, sessionRpe: rpe, updatedAt: Date.now() });
+  useApp.getState().touch();
 }

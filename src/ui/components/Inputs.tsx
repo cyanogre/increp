@@ -188,8 +188,12 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 9999, decima
     onChange(clamp(roundDecimals(n, decimals), min, max));
   };
   const bump = (dir: 1 | -1) => {
-    const base = value ?? (dir > 0 ? min - step : min + step);
-    const next = clamp(roundDecimals(base + dir * step, Math.max(decimals, 2)), min, max);
+    // From "not set", the first + jumps to the first useful value (e.g. 2.5 kg, not 0).
+    if (value == null) {
+      onChange(dir > 0 ? clamp(min > 0 ? min : step, min, max) : min);
+      return;
+    }
+    const next = clamp(roundDecimals(value + dir * step, Math.max(decimals, 2)), min, max);
     onChange(next);
   };
 

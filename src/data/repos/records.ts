@@ -70,12 +70,16 @@ async function insert(db: Db, ev: RecordEvaluation): Promise<void> {
   );
 }
 
-/** Evaluate and store records of a completed session. Returns improvements. */
+/**
+ * Evaluate and store records of a completed session. Returns every stored
+ * evaluation: first values (baselines, `previous = null`) and improvements
+ * (`improved = true`).
+ */
 export async function recordSession(db: Db, session: WorkoutSession): Promise<RecordEvaluation[]> {
   if (session.status !== 'completed') return [];
   return db.transaction(async (tx) => {
     await tx.run('DELETE FROM personal_records WHERE session_id = ?', [session.id]);
-    const improved: RecordEvaluation[] = [];
+    const all: RecordEvaluation[] = [];
     // Merge exercises that appear several times in the same session.
     const byExercise = new Map<string, WorkoutSession['exercises']>();
     for (const e of session.exercises) byExercise.set(e.exerciseId, [...(byExercise.get(e.exerciseId) ?? []), e]);
@@ -85,10 +89,10 @@ export async function recordSession(db: Db, session: WorkoutSession): Promise<Re
       const evals = evaluateRecords(candidates, await currentBests(tx, exerciseId));
       for (const ev of evals) {
         await insert(tx, ev);
-        if (ev.improved) improved.push(ev);
+        all.push(ev);
       }
     }
-    return improved;
+    return all;
   });
 }
 
