@@ -47,6 +47,25 @@ Implementado y probado en web:
 - **Tipografía Lexend** (SIL OFL 1.1) en lugar de Nunito: más legible para
   números a simple vista durante la serie.
 
+## Ilustraciones, movimiento y objetivo de pérdida de grasa (detalle)
+
+Implementado y revisado en web, en claro y en oscuro:
+
+- **Movimiento de los ejercicios:** la ficha y la pantalla de entrenamiento
+  alternan las dos imágenes de RepDB (posición inicial y final) con un
+  fundido en bucle (`ExerciseImage animate`). Si "Reducir movimiento" está
+  activo se muestra la posición inicial quieta.
+- **Ilustraciones del propietario** (`assets/illustrations/`), optimizadas a
+  WebP con `npm run brand:illustrations` (de 10,3 MB a 0,7 MB):
+  - GIF animados en las opciones de la bienvenida, los estados vacíos y las
+    portadas de las plantillas;
+  - fondos tipo *wallpaper* (claro y oscuro) en Hoy, Entrenamiento libre,
+    las cabeceras de las pestañas, el descanso y el resumen.
+  - Las animaciones se detienen con "Reducir movimiento"; son decorativas y
+    quedan ocultas a los lectores de pantalla.
+- **Objetivo "Perder grasa"** en la bienvenida, Ajustes y el constructor. Las
+  recomendaciones priorizan plantillas de resistencia y generales.
+
 ## Fase 6 · Acabado (detalle)
 
 Implementado y probado en web:
@@ -194,6 +213,12 @@ Bloqueantes antes de publicar en tiendas:
   publicar.
 
 Mejoras abiertas:
+
+- Pregunta de zona prioritaria (pecho, abdomen, piernas…): las ilustraciones
+  `focus-*` ya están listas, falta la lógica de recomendación.
+- Plantillas oficiales específicas para perder grasa.
+- Sonidos de interfaz: pendientes de audio con licencia comercial (el plan
+  gratuito de ElevenLabs no lo permite).
 
 - Reordenar ejercicios por arrastre en el constructor (hoy: subir/bajar).
 - Prueba visual del flujo de importación de programas.

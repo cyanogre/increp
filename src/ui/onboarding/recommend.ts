@@ -32,7 +32,7 @@ export function scoreTemplate(t: TemplateFacts, a: Answers): number | null {
   if (a.daysPerWeek && t.daysPerWeek > a.daysPerWeek) return null;
   if (a.maxMinutes && t.minutes > a.maxMinutes + 10) return null;
   let score = 0;
-  if (a.goal) score += t.goal === a.goal ? 4 : t.goal === 'general' ? 1 : 0;
+  if (a.goal) score += t.goal === a.goal ? 4 : a.goal === 'fat_loss' && t.goal === 'endurance' ? 3 : t.goal === 'general' ? (a.goal === 'fat_loss' ? 2 : 1) : 0;
   if (a.experience) score += t.level === a.experience ? 2 : 1;
   if (a.daysPerWeek) score += t.daysPerWeek === a.daysPerWeek ? 2 : 1;
   if (a.maxMinutes) score += t.minutes <= a.maxMinutes ? 1 : -1;

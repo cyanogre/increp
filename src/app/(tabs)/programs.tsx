@@ -16,6 +16,7 @@ import { useDbQuery } from '@/ui/hooks/useDbQuery';
 import { ProgramCard, TemplateCard } from '@/ui/programs/cards';
 import { useTemplateInfos } from '@/ui/programs/useTemplates';
 import { space } from '@/ui/theme/tokens';
+import { Banner } from '@/ui/illustrations/Illustration';
 
 type Tab = 'official' | 'mine' | 'archived';
 const GOALS: ProgramGoal[] = ['general', 'hypertrophy', 'strength', 'endurance', 'calisthenics'];
@@ -68,6 +69,7 @@ export default function ProgramsTab() {
         </>
       }
     >
+      <Banner name="programs" height={110} style={{ marginBottom: space.md }} />
       <Segmented<Tab>
         value={tab}
         onChange={setTab}

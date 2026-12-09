@@ -126,8 +126,7 @@ export default function ExerciseDetail() {
       right={<IconButton icon={Star} label={isFav ? t('exercise.unfavorite') : t('exercise.favorite')} active={isFav} onPress={toggleFav} />}
     >
       <View style={styles.images}>
-        <ExerciseImage exercise={exercise} pose="start" width={hasPeak ? '49%' : '100%'} height={hasPeak ? 170 : 220} label={`${name} · ${t('exercise.poseStart')}`} />
-        {hasPeak ? <ExerciseImage exercise={exercise} pose="peak" width="49%" height={170} label={`${name} · ${t('exercise.posePeak')}`} /> : null}
+        <ExerciseImage exercise={exercise} pose="start" width="100%" height={260} animate label={hasPeak ? `${name} · ${t('exercise.poseStart')} → ${t('exercise.posePeak')}` : name} />
       </View>
       <Txt variant="title" style={{ marginTop: space.lg }} accessibilityRole="header">
         {name}

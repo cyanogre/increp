@@ -25,9 +25,9 @@ import { recommendationReason, recordValue } from '@/ui/progression/text';
 import { SessionComparison, RpeScale } from '@/ui/progress/SessionBits';
 import { setsSummary } from '@/ui/progress/setsText';
 import { Hanko } from '@/ui/decor/Decor';
-import { Mascot } from '@/ui/mascot/Mascot';
 import { useTheme } from '@/ui/theme/ThemeProvider';
 import { space } from '@/ui/theme/tokens';
+import { Banner } from '@/ui/illustrations/Illustration';
 
 export default function SummaryScreen() {
   const session = useSummary((s) => s.session);
@@ -114,7 +114,7 @@ function Summary({ session, recommendations, records }: { session: WorkoutSessio
       testID="summary"
     >
       <View style={styles.hero}>
-        <Mascot pose="cheer" size={150} />
+        <Banner name="summary" height={150} style={{ alignSelf: 'stretch' }} />
         {improved.length > 0 ? <Hanko size={56} style={styles.heroStamp} /> : null}
       </View>
       <View style={{ marginTop: space.sm }}>

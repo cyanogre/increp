@@ -12,6 +12,8 @@ import { ProgressBar } from '@/ui/components/Feedback';
 import { Chip } from '@/ui/components/Inputs';
 import { Txt } from '@/ui/components/Text';
 import { Seigaiha } from '@/ui/decor/Decor';
+import { Illustration } from '@/ui/illustrations/Illustration';
+import type { ArtName } from '@/ui/illustrations/registry';
 import { Mascot } from '@/ui/mascot/Mascot';
 import { recommendTemplates } from '@/ui/onboarding/recommend';
 import { BodyFields } from '@/ui/settings/BodyFields';
@@ -20,7 +22,7 @@ import { useTemplateInfos } from '@/ui/programs/useTemplates';
 import { useTheme } from '@/ui/theme/ThemeProvider';
 import { layout, radius, space } from '@/ui/theme/tokens';
 
-const GOALS: ProgramGoal[] = ['general', 'hypertrophy', 'strength', 'endurance', 'calisthenics', 'mobility'];
+const GOALS: ProgramGoal[] = ['fat_loss', 'hypertrophy', 'strength', 'general', 'endurance', 'calisthenics', 'mobility'];
 const LEVELS: Difficulty[] = ['beginner', 'intermediate', 'advanced'];
 const PLACES = ['gym', 'home', 'none', 'outdoor'] as const;
 const STYLES = ['free_weights', 'machines', 'bodyweight', 'short_sessions'] as const;
@@ -28,6 +30,16 @@ const MINUTES = [20, 30, 45, 60, 75, 90];
 const STEPS = ['goal', 'experience', 'body', 'equipment', 'days', 'time', 'preferences', 'recommended'] as const;
 type Step = (typeof STEPS)[number];
 type Place = (typeof PLACES)[number];
+const GOAL_ART: Record<ProgramGoal, ArtName> = {
+  fat_loss: 'goal-fat',
+  hypertrophy: 'goal-muscle',
+  strength: 'goal-strength',
+  general: 'goal-general',
+  endurance: 'goal-fat',
+  calisthenics: 'goal-calisthenics',
+  mobility: 'goal-mobility',
+};
+const PLACE_ART: Record<Place, ArtName> = { gym: 'program-gym', home: 'program-home', none: 'goal-calisthenics', outdoor: 'program-outdoor' };
 
 /** First-run setup. Every answer is optional and editable later in Settings. */
 export default function OnboardingScreen() {
@@ -112,7 +124,7 @@ export default function OnboardingScreen() {
           </Txt>
 
           {current === 'goal'
-            ? GOALS.map((g) => <Option key={g} label={t(`programs.goal.${g}`)} selected={prefs.goal === g} onPress={() => set({ goal: g })} testID={`ob-goal-${g}`} />)
+            ? GOALS.map((g) => <Option key={g} art={GOAL_ART[g]} label={t(`programs.goal.${g}`)} selected={prefs.goal === g} onPress={() => set({ goal: g })} testID={`ob-goal-${g}`} />)
             : null}
           {current === 'experience'
             ? LEVELS.map((l) => (
@@ -121,7 +133,7 @@ export default function OnboardingScreen() {
             : null}
           {current === 'body' ? <BodyFields prefs={prefs} set={set} /> : null}
           {current === 'equipment'
-            ? PLACES.map((p) => <Option key={p} label={t(`onboarding.equipmentOptions.${p}`)} selected={place === p} onPress={() => void choosePlace(p)} testID={`ob-place-${p}`} />)
+            ? PLACES.map((p) => <Option key={p} art={PLACE_ART[p]} label={t(`onboarding.equipmentOptions.${p}`)} selected={place === p} onPress={() => void choosePlace(p)} testID={`ob-place-${p}`} />)
             : null}
           {current === 'days' ? (
             <View style={styles.chips}>
@@ -172,7 +184,7 @@ export default function OnboardingScreen() {
   );
 }
 
-function Option({ label, hint, selected, onPress, testID }: { label: string; hint?: string; selected: boolean; onPress: () => void; testID?: string }) {
+function Option({ label, hint, art, selected, onPress, testID }: { label: string; hint?: string; art?: ArtName; selected: boolean; onPress: () => void; testID?: string }) {
   const { palette } = useTheme();
   return (
     <Pressable
@@ -189,12 +201,15 @@ function Option({ label, hint, selected, onPress, testID }: { label: string; hin
         },
       ]}
     >
-      <Txt variant="bodyStrong">{label}</Txt>
-      {hint ? (
-        <Txt variant="small" color="textSecondary">
-          {hint}
-        </Txt>
-      ) : null}
+      {art ? <Illustration name={art} size={64} /> : null}
+      <View style={styles.flex}>
+        <Txt variant="bodyStrong">{label}</Txt>
+        {hint ? (
+          <Txt variant="small" color="textSecondary">
+            {hint}
+          </Txt>
+        ) : null}
+      </View>
     </Pressable>
   );
 }
@@ -206,7 +221,7 @@ const styles = StyleSheet.create({
   top: { paddingHorizontal: layout.screenPadding, paddingTop: space.md, gap: space.sm },
   body: { padding: layout.screenPadding, paddingTop: space.xl },
   center: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
-  option: { borderRadius: radius.lg, padding: space.lg, marginBottom: space.sm, gap: 2 },
+  option: { borderRadius: radius.lg, padding: space.md, paddingHorizontal: space.lg, marginBottom: space.sm, gap: space.md, flexDirection: 'row', alignItems: 'center', minHeight: 64 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   footer: { flexDirection: 'row', gap: space.sm, paddingHorizontal: layout.screenPadding, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth },
 });

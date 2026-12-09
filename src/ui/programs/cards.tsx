@@ -8,6 +8,9 @@ import { Txt } from '../components/Text';
 import { useTheme } from '../theme/ThemeProvider';
 import { radius, space } from '../theme/tokens';
 import { LadderGlyph } from './LadderGlyph';
+import { Image } from 'expo-image';
+import type { TemplateTag } from '@/content/programs/types';
+import { ART } from '@/ui/illustrations/registry';
 
 export interface TemplateInfo {
   template: ProgramTemplate;
@@ -16,9 +19,16 @@ export interface TemplateInfo {
   compatible: boolean | null;
 }
 
+/** Cover scene by where the program is meant to be trained. */
+function coverFor(tags: readonly TemplateTag[]) {
+  if (tags.includes('no_equipment') || tags.includes('calisthenics')) return ART['program-outdoor'];
+  if (tags.includes('home')) return ART['program-home'];
+  return ART['program-gym'];
+}
+
 export function TemplateCard({ info, onPress }: { info: TemplateInfo; onPress: () => void }) {
   const { t, i18n } = useTranslation();
-  const { palette } = useTheme();
+  const { palette, reduceMotion } = useTheme();
   const tpl = info.template;
   return (
     <Pressable
@@ -27,6 +37,7 @@ export function TemplateCard({ info, onPress }: { info: TemplateInfo; onPress: (
       style={({ pressed }) => [styles.card, { backgroundColor: pressed ? palette.surfacePressed : palette.surface, borderColor: palette.line }]}
       testID={`template-${tpl.id}`}
     >
+      <Image source={coverFor(tpl.tags)} style={styles.cover} contentFit="cover" autoplay={!reduceMotion} cachePolicy="memory-disk" accessible={false} />
       <View style={styles.cardHead}>
         <View style={{ flex: 1, gap: 2 }}>
           <Txt variant="label" color="accentText">
@@ -103,7 +114,8 @@ export function ProgramCard({ program, onPress }: { program: Program; onPress: (
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.lg, gap: space.sm },
+  card: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.lg, gap: space.sm, overflow: 'hidden' },
+  cover: { height: 120, marginTop: -space.lg, marginHorizontal: -space.lg, marginBottom: space.xs },
   cardHead: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
   meta: { flexDirection: 'row', gap: space.lg, flexWrap: 'wrap' },
 });

@@ -16,14 +16,13 @@ import { confirmDialog, ProgressBar, toast } from '../components/Feedback';
 import { Section, Surface } from '../components/Layout';
 import { StatGrid, StatTile } from '../components/StatTile';
 import { Txt } from '../components/Text';
-import { Seigaiha } from '../decor/Decor';
 import { useFormat } from '../format';
 import { useDbQuery } from '../hooks/useDbQuery';
-import { Mascot } from '../mascot/Mascot';
 import { RecommendationCard } from '../progression/RecommendationCard';
 import { SessionRow } from '../progress/HistoryTab';
 import { useTheme } from '../theme/ThemeProvider';
 import { radius, space } from '../theme/tokens';
+import { Wallpaper } from '@/ui/illustrations/Illustration';
 
 /** Hero card: the open workout, the next program day, or how to begin. */
 export function NextCard({ open, program }: { open: WorkoutSession | null; program: Program | null }) {
@@ -32,17 +31,16 @@ export function NextCard({ open, program }: { open: WorkoutSession | null; progr
   return <NoProgramCard />;
 }
 
+/** Main Today card: the owner's wallpaper behind, text on the clear left side. */
 function HeroFrame({ children, actions, mascot, testID }: { children: ReactNode; actions: ReactNode; mascot: 'lift' | 'rest'; testID?: string }) {
-  const { palette } = useTheme();
-  const [width, setWidth] = useState(0);
   return (
-    <View testID={testID} onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={[styles.hero, { backgroundColor: palette.surface, borderColor: palette.line }]}>
-      <View style={styles.heroBody}>
-        <View style={styles.flex}>{children}</View>
-        <Mascot pose={mascot} size={mascot === 'lift' ? 104 : 130} style={styles.heroMascot} />
-      </View>
-      <View style={styles.heroActions}>{actions}</View>
-      {width > 0 ? <Seigaiha width={width} height={26} radius={13} rings={3} color={palette.accent} background={palette.surface} opacity={0.32} /> : null}
+    <View testID={testID}>
+      <Wallpaper name={mascot === 'lift' ? 'start' : 'today'}>
+        <View style={styles.heroBody}>
+          <View style={styles.heroText}>{children}</View>
+        </View>
+        <View style={styles.heroActions}>{actions}</View>
+      </Wallpaper>
     </View>
   );
 }
@@ -333,18 +331,21 @@ export function FreeSection() {
   };
   return (
     <Section title={t('today.startFree')}>
-      <Surface>
-        <Txt variant="small" color="textSecondary" style={{ marginBottom: space.md }}>
+      <Wallpaper name="free" style={styles.freeCard}>
+        <Txt variant="small" color="textSecondary" style={styles.freeText}>
           {t('today.freeBody')}
         </Txt>
         <Button label={t('today.startFree')} icon={Dumbbell} variant="secondary" full onPress={() => void start()} testID="today-free" />
-      </Surface>
+      </Wallpaper>
     </Section>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  heroText: { width: '68%', gap: 2 },
+  freeCard: { padding: space.lg },
+  freeText: { width: '62%', marginBottom: space.md },
   hero: { borderRadius: radius.lg, borderWidth: 1, overflow: 'hidden' },
   heroBody: { flexDirection: 'row', padding: space.lg, paddingBottom: space.md, gap: space.sm },
   heroMascot: { marginTop: -space.xs, marginRight: -space.xs },

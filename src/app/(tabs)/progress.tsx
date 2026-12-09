@@ -11,6 +11,7 @@ import { RecordsTab } from '@/ui/progress/RecordsTab';
 import { useProgressData } from '@/ui/progress/useProgressData';
 import { useNow } from '@/ui/workout/useNow';
 import { space } from '@/ui/theme/tokens';
+import { Banner } from '@/ui/illustrations/Illustration';
 
 type Tab = 'overview' | 'history' | 'exercises' | 'records';
 
@@ -24,6 +25,7 @@ export default function ProgressScreen() {
   return (
     <Screen title={t('progress.title')} large testID="progress">
       <View style={{ gap: space.lg }}>
+        <Banner name="progress" height={110} />
         <Segmented
           options={[
             { value: 'overview', label: t('progress.overview') },
@@ -36,7 +38,7 @@ export default function ProgressScreen() {
           testID="progress-tabs"
         />
         {data.data && sessions.length === 0 ? (
-          <EmptyState mascot="rest" title={t('progress.emptyTitle')} body={t('progress.emptyAll')} />
+          <EmptyState art="empty-history" title={t('progress.emptyTitle')} body={t('progress.emptyAll')} />
         ) : !data.data ? null : tab === 'overview' ? (
           <OverviewTab sessions={sessions} program={data.data.program} now={now} />
         ) : tab === 'history' ? (

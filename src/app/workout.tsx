@@ -271,7 +271,7 @@ function ActiveWorkout({ session }: { session: WorkoutSession }) {
         <>
           {/* Current exercise */}
           <View style={styles.exHead}>
-            <ExerciseImage exercise={meta} size={56} />
+            <ExerciseImage exercise={meta} size={72} animate />
             <View style={{ flex: 1 }}>
               <Txt variant="heading" numberOfLines={2} accessibilityRole="header">
                 {exercise.exerciseName}

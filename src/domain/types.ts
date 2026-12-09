@@ -138,7 +138,8 @@ export type ProgramGoal =
   | 'strength'
   | 'endurance'
   | 'calisthenics'
-  | 'mobility';
+  | 'mobility'
+  | 'fat_loss';
 
 export type ProgramStatus = 'draft' | 'active' | 'paused' | 'archived' | 'completed';
 

@@ -10,6 +10,8 @@ import { Button, IconButton } from './Button';
 import { Txt } from './Text';
 import { Mascot } from '../mascot/Mascot';
 import type { PoseName } from '../mascot/art';
+import { Illustration } from '../illustrations/Illustration';
+import type { ArtName } from '../illustrations/registry';
 
 // ---------------------------------------------------------------------------
 // Bottom sheet
@@ -161,11 +163,11 @@ export function ToastHost({ bottomOffset = 0 }: { bottomOffset?: number }) {
 // Empty state, progress bar, tag
 // ---------------------------------------------------------------------------
 
-export function EmptyState({ icon: Icon, mascot, title, body, action }: { icon?: ComponentType<LucideProps>; mascot?: PoseName; title: string; body?: string; action?: ReactNode }) {
+export function EmptyState({ icon: Icon, mascot, art, title, body, action }: { icon?: ComponentType<LucideProps>; mascot?: PoseName; art?: ArtName; title: string; body?: string; action?: ReactNode }) {
   const { palette } = useTheme();
   return (
-    <View style={[styles.empty, { borderColor: palette.lineStrong, backgroundColor: mascot ? palette.surface : 'transparent' }]}>
-      {mascot ? <Mascot pose={mascot} size={mascot === 'rest' ? 220 : 128} style={{ marginBottom: space.xs }} /> : Icon ? <Icon size={28} color={palette.textSecondary} strokeWidth={1.75} /> : null}
+    <View style={[styles.empty, { borderColor: palette.lineStrong, backgroundColor: mascot || art ? palette.surface : 'transparent' }]}>
+      {art ? <Illustration name={art} size={170} /> : mascot ? <Mascot pose={mascot} size={mascot === 'rest' ? 220 : 128} style={{ marginBottom: space.xs }} /> : Icon ? <Icon size={28} color={palette.textSecondary} strokeWidth={1.75} /> : null}
       <Txt variant="bodyStrong" align="center">
         {title}
       </Txt>

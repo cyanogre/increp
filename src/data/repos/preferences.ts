@@ -97,7 +97,7 @@ const VALIDATORS: Record<keyof Preferences, Validator> = {
   units: oneOf('kg', 'lb'),
   theme: oneOf('system', 'dark', 'light'),
   textScale: num(0.85, 1.4),
-  goal: nullOr(oneOf('general', 'hypertrophy', 'strength', 'endurance', 'calisthenics', 'mobility')),
+  goal: nullOr(oneOf('general', 'fat_loss', 'hypertrophy', 'strength', 'endurance', 'calisthenics', 'mobility')),
   experience: nullOr(oneOf('beginner', 'intermediate', 'advanced')),
   daysPerWeek: nullOr(num(1, 7)),
   maxSessionMinutes: nullOr(num(10, 240)),

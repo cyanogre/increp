@@ -60,7 +60,7 @@ interface Draft {
 }
 
 const NO_DAYS: ProgramDay[] = [];
-const GOALS: ProgramGoal[] = ['general', 'hypertrophy', 'strength', 'endurance', 'calisthenics', 'mobility'];
+const GOALS: ProgramGoal[] = ['general', 'fat_loss', 'hypertrophy', 'strength', 'endurance', 'calisthenics', 'mobility'];
 const LEVELS: Difficulty[] = ['beginner', 'intermediate', 'advanced'];
 
 function emptyDay(name: string, position: number): ProgramDay {

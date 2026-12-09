@@ -6,7 +6,7 @@ import { ProgressBar } from '../components/Feedback';
 import { Txt } from '../components/Text';
 import { useFormat } from '../format';
 import { useTheme } from '../theme/ThemeProvider';
-import { Mascot } from '../mascot/Mascot';
+import { Banner } from '../illustrations/Illustration';
 import { radius, space } from '../theme/tokens';
 
 /** Rest countdown with large one-hand controls. Purely presentational. */
@@ -32,7 +32,7 @@ export function RestPanel({
   const ratio = totalMs > 0 ? 1 - remainingMs / totalMs : 1;
   return (
     <View style={[styles.wrap, { backgroundColor: palette.surface, borderColor: palette.line }]} accessibilityLiveRegion="polite">
-      <Mascot pose="rest" size={180} animate={!paused} />
+      <Banner name="rest" height={140} style={{ alignSelf: 'stretch' }} />
       <Txt variant="label" color="textSecondary">
         {paused ? t('workout.paused') : t('workout.rest')}
       </Txt>

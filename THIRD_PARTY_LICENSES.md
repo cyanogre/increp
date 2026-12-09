@@ -94,6 +94,10 @@ Herramientas solo de desarrollo, no incluidas en la app: TypeScript
   proyecto. La versión de la app se ha redibujado en SVG original
   (`src/ui/mascot/art.ts`) a partir de su diseño. No procede de bancos de
   imágenes ni de generadores de terceros.
+- **Ilustraciones y fondos** (`assets/illustrations/`): creados por el
+  propietario del proyecto con ChatGPT a partir de su propia mascota, y
+  aportados por él al repositorio. Versiones WebP generadas con
+  `npm run brand:illustrations`.
 - **Logotipo, icono y splash:** dibujados en SVG para el proyecto
   (`assets/brand/mark.svg`) y rasterizados con `npm run brand:icons`.
 - **Patrón seigaiha y sello hanko:** el seigaiha es un motivo tradicional

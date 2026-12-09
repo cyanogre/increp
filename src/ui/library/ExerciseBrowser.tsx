@@ -163,7 +163,7 @@ export function ExerciseBrowser({ mode, multi, initialFilters, onOpen, onConfirm
         ListEmptyComponent={
           loaded ? (
             <EmptyState
-              icon={Search}
+              art="empty-search"
               title={catalogCount === 0 && exercises.length === 0 ? t('library.catalogMissing') : t('library.noResults')}
               action={filterCount || query ? <Button label={t('library.filter.clear')} variant="ghost" onPress={() => { setQuery(''); setFilters(EMPTY_FILTERS); }} /> : undefined}
             />

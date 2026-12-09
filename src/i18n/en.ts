@@ -195,6 +195,7 @@ const en: Resources = {
       endurance: 'Muscular endurance',
       calisthenics: 'Calisthenics',
       mobility: 'Mobility',
+      fat_loss: 'Fat loss',
     },
     level: {
       beginner: 'Beginner',

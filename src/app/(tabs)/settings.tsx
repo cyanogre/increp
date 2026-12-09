@@ -39,8 +39,9 @@ import { BodyFields } from '@/ui/settings/BodyFields';
 import { ProfileSheet } from '@/ui/settings/ProfileSheet';
 import { useTheme } from '@/ui/theme/ThemeProvider';
 import { space } from '@/ui/theme/tokens';
+import { Banner } from '@/ui/illustrations/Illustration';
 
-const GOALS: ProgramGoal[] = ['general', 'hypertrophy', 'strength', 'endurance', 'calisthenics', 'mobility'];
+const GOALS: ProgramGoal[] = ['general', 'fat_loss', 'hypertrophy', 'strength', 'endurance', 'calisthenics', 'mobility'];
 const LEVELS: Difficulty[] = ['beginner', 'intermediate', 'advanced'];
 const MINUTES = [30, 45, 60, 75, 90];
 const LOAD_STEPS = { kg: [0.5, 1, 1.25, 2, 2.5, 5], lb: [1, 2.5, 5, 10] } as const;
@@ -65,6 +66,7 @@ export default function SettingsScreen() {
   const set = (patch: Partial<Preferences>) => void useApp.getState().setPrefs(patch);
   return (
     <Screen title={t('settings.title')} large testID="settings">
+      <Banner name="settings" height={110} />
       <TrainingProfile prefs={prefs} set={set} />
       <Section title={t('body.title')}>
         <Surface>

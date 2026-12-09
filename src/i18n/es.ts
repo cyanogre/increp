@@ -193,6 +193,7 @@ const es = {
       endurance: 'Resistencia muscular',
       calisthenics: 'Calistenia',
       mobility: 'Movilidad',
+      fat_loss: 'Perder grasa',
     },
     level: {
       beginner: 'Principiante',

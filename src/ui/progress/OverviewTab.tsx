@@ -87,7 +87,7 @@ export function OverviewTab({ sessions, program, now }: { sessions: WorkoutSessi
       </ScrollView>
 
       {scoped.length === 0 ? (
-        <EmptyState title={t('progress.noData')} body={t('progress.noDataBody')} />
+        <EmptyState art="empty-history" title={t('progress.noData')} body={t('progress.noDataBody')} />
       ) : (
         <>
           <StatGrid>

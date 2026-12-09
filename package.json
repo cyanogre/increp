@@ -62,7 +62,8 @@
     "catalog:ensure": "node scripts/catalog/ensure-catalog.mjs",
     "brand:icons": "node scripts/brand/render-icons.mjs",
     "postinstall": "node scripts/catalog/ensure-catalog.mjs",
-    "doctor": "npx expo-doctor"
+    "doctor": "npx expo-doctor",
+    "brand:illustrations": "node scripts/brand/optimize-illustrations.mjs"
   },
   "private": true
 }
