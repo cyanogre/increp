@@ -15,15 +15,16 @@ todavía en un dispositivo iOS/Android físico ni en un build nativo.
 | 2 · Biblioteca de ejercicios | Hecha | Tests + recorrido web |
 | 3 · Programas (plantillas oficiales, constructor, import/export) | Hecha | Tests + recorrido web |
 | 4 · Entrenamiento y resumen | Hecha (ver límites) | Tests + 3 recorridos web |
-| 5 · Estadísticas, historial, detalle de sesión | Pendiente | — |
+| 5 · Estadísticas, historial, detalle de sesión | Hecha | Tests + recorrido web |
 | 6 · Hoy, onboarding, ajustes, copias, licencias, documentación | Pendiente | — |
 
 Comprobaciones de la última iteración (ejecutadas, no supuestas):
 
-- `npx vitest run` → 13 archivos, 141 tests, todos en verde.
-- `npx tsc --noEmit` → solo falla la ruta tipada `/session/[id]` usada desde la
-  ficha de ejercicio; la pantalla se crea en la Fase 5.
+- `npx vitest run` → 15 archivos, 150 tests, todos en verde.
+- `npx tsc --noEmit` → sin errores.
 - `npx expo lint` → sin errores ni avisos.
+- Recorrido web: registrar una sesión, revisar Progreso (resumen, historial,
+  ejercicios, récords), estadísticas de un ejercicio. Sin errores de consola.
 
 ## Fase 4 · Entrenamiento (detalle)
 
@@ -58,6 +59,32 @@ Solo comprobado por tipos (sin prueba en dispositivo):
   notificación local de fin de descanso (`expo-notifications`, sin push).
   En web estas funciones no hacen nada por diseño.
 
+## Fase 5 · Progreso (detalle)
+
+Implementado y probado en web:
+
+- Pestaña Progreso con cuatro vistas:
+  - **Resumen** por periodo (7 días, 30 días, 3 meses, 12 meses o rango
+    personalizado con calendario): sesiones, series, reps, volumen y tiempo;
+    gráfico de barras por día/semana/mes con selector de métrica y tabla de
+    datos; mapa muscular de calor por periodo (toque un músculo para ver su
+    valor) con series por grupo y frecuencia semanal; RPE y RIR medios; grado
+    de cumplimiento del programa activo.
+  - **Historial**: calendario mensual con días entrenados, filtro por día y
+    sesiones agrupadas por mes.
+  - **Ejercicios**: búsqueda y acceso a la evolución de cada ejercicio.
+  - **Récords**: mejores marcas por ejercicio; el 1RM se marca como estimación.
+- Evolución por ejercicio (`/stats/[id]`): carga máxima, 1RM estimado, mejor
+  serie, volumen, reps; tendencia, récords y sesiones.
+- Detalle de sesión (`/session/[id]`): series registradas, comparación con la
+  anterior equivalente, edición de resultados, RPE y notas; eliminar sesión.
+  Editar o borrar recalcula los récords.
+- Los gráficos siguen una sola convención (barras ≤24 px, líneas de 2 px,
+  rejilla fina, lectura del punto seleccionado, vista de tabla accesible).
+
+Convenciones visibles en la app: una serie cuenta 1 para músculos principales y
+0,5 para secundarios; el 1RM usa Epley con series de hasta 12 reps.
+
 ## Pendiente conocido
 
 Bloqueantes antes de publicar en tiendas:
@@ -66,8 +93,8 @@ Bloqueantes antes de publicar en tiendas:
   ("Exercise data by RepDB (repdb.co)") y `THIRD_PARTY_LICENSES.md`.
 - Builds nativos (EAS) y prueba en dispositivos reales de háptica, sonido,
   notificaciones, teclado y áreas seguras.
-- Fase 5 y Fase 6 completas (Hoy, Progreso, Ajustes y onboarding siguen siendo
-  pantallas provisionales).
+- Fase 6 completa (Hoy, Ajustes y onboarding siguen siendo pantallas
+  provisionales).
 
 Mejoras abiertas:
 

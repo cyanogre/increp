@@ -53,6 +53,25 @@ export async function bestRecords(db: Db, exerciseId: string): Promise<PersonalR
   return rows.map(toRecord);
 }
 
+/** Current best of every record type for every exercise (ties: earliest). */
+export async function allBestRecords(db: Db): Promise<PersonalRecord[]> {
+  const rows = await db.all<RecordRow>(
+    `SELECT pr.* FROM personal_records pr
+     JOIN (SELECT exercise_id, type, MAX(value) AS v FROM personal_records GROUP BY exercise_id, type) best
+       ON best.exercise_id = pr.exercise_id AND best.type = pr.type AND best.v = pr.value
+     ORDER BY pr.exercise_id, pr.type, pr.achieved_at`,
+  );
+  const seen = new Set<string>();
+  const out: PersonalRecord[] = [];
+  for (const r of rows.map(toRecord)) {
+    const k = `${r.exerciseId}|${r.type}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(r);
+  }
+  return out;
+}
+
 export async function recentRecords(db: Db, limit = 20): Promise<PersonalRecord[]> {
   return (await db.all<RecordRow>('SELECT * FROM personal_records ORDER BY achieved_at DESC LIMIT ?', [limit])).map(toRecord);
 }

@@ -4,7 +4,7 @@
  * through the region that covers them. Values (0–1) colour the heat scale.
  */
 import { memo, useMemo } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeProvider';
@@ -63,6 +63,13 @@ const SILHOUETTE: Pt[] = [
   [63, 370], [67, 404], [63, 422], [89, 422], [85, 404], [88, 370], [92, 330], [94, 300], [97, 236], [100, 230],
 ];
 
+/**
+ * react-native-svg on web turns `onPress` into responder props that React
+ * DOM rejects (console noise); a plain click handler does the same job there.
+ */
+const pressProps = (fn: (() => void) | undefined) =>
+  !fn ? {} : Platform.OS === 'web' ? ({ onClick: fn } as unknown as { onPress: () => void }) : { onPress: fn };
+
 const mirror = (pts: Pt[]): Pt[] => pts.map(([x, y]) => [200 - x, y] as Pt);
 const toPath = (pts: Pt[]) => `M${pts.map(([x, y]) => `${x} ${y}`).join('L')}Z`;
 const silhouettePath = (() => {
@@ -114,7 +121,7 @@ export const BodyMap = memo(function BodyMap({ values = {}, selected, onSelect, 
                   stroke={isSel ? palette.text : palette.bg}
                   strokeWidth={isSel ? 2 : 1}
                   strokeLinejoin="round"
-                  onPress={onSelect ? () => onSelect(r.muscles[0]) : undefined}
+                  {...pressProps(onSelect ? () => onSelect(r.muscles[0]) : undefined)}
                 />
               ));
             })}

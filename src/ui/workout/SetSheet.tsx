@@ -22,21 +22,36 @@ export function SetSheet({
   timeBased,
   onClose,
   dispatch,
+  historical = false,
 }: {
   set: SessionSet | null;
   title: string;
   timeBased: boolean;
   onClose: () => void;
   dispatch: (a: WorkoutAction) => void;
+  /** Saved session: only recorded results can be corrected. */
+  historical?: boolean;
 }) {
   return (
     <Sheet visible={!!set} onClose={onClose} title={title}>
-      {set ? <Body key={set.id + set.status} set={set} timeBased={timeBased} onClose={onClose} dispatch={dispatch} /> : null}
+      {set ? <Body key={set.id + set.status} set={set} timeBased={timeBased} onClose={onClose} dispatch={dispatch} historical={historical} /> : null}
     </Sheet>
   );
 }
 
-function Body({ set, timeBased, onClose, dispatch }: { set: SessionSet; timeBased: boolean; onClose: () => void; dispatch: (a: WorkoutAction) => void }) {
+function Body({
+  set,
+  timeBased,
+  onClose,
+  dispatch,
+  historical,
+}: {
+  set: SessionSet;
+  timeBased: boolean;
+  onClose: () => void;
+  dispatch: (a: WorkoutAction) => void;
+  historical: boolean;
+}) {
   const { t } = useTranslation();
   const f = useFormat();
   const loadStep = useApp((s) => s.prefs.loadStep);
@@ -63,7 +78,7 @@ function Body({ set, timeBased, onClose, dispatch }: { set: SessionSet; timeBase
           <View style={styles.row}>
             <Stepper
               style={styles.flex}
-              label={timeBased ? t('workout.targetSeconds') : t('workout.targetReps')}
+              label={recorded ? (timeBased ? t('workout.actualSeconds') : t('workout.actualReps')) : timeBased ? t('workout.targetSeconds') : t('workout.targetReps')}
               value={reps}
               min={recorded ? 0 : 1}
               max={timeBased ? 3600 : 999}
@@ -103,39 +118,41 @@ function Body({ set, timeBased, onClose, dispatch }: { set: SessionSet; timeBase
           <Button label={t('common.save')} full onPress={save} testID="set-sheet-save" />
         </>
       ) : null}
-      <View>
-        {set.status === 'pending' ? (
-          <ListRow
-            title={t('workout.skipSet')}
-            icon={SkipForward}
-            onPress={() => {
-              dispatch({ type: 'skipSet', setId: set.id });
-              onClose();
-            }}
-          />
-        ) : (
-          <ListRow
-            title={t('workout.reopenSet')}
-            icon={RotateCcw}
-            onPress={() => {
-              dispatch({ type: 'reopenSet', setId: set.id });
-              onClose();
-            }}
-          />
-        )}
-        {set.status === 'pending' ? (
-          <ListRow
-            title={t('workout.removeSet')}
-            icon={Trash}
-            destructive
-            divider={false}
-            onPress={() => {
-              dispatch({ type: 'removeSet', setId: set.id });
-              onClose();
-            }}
-          />
-        ) : null}
-      </View>
+      {historical ? null : (
+        <View>
+          {set.status === 'pending' ? (
+            <ListRow
+              title={t('workout.skipSet')}
+              icon={SkipForward}
+              onPress={() => {
+                dispatch({ type: 'skipSet', setId: set.id });
+                onClose();
+              }}
+            />
+          ) : (
+            <ListRow
+              title={t('workout.reopenSet')}
+              icon={RotateCcw}
+              onPress={() => {
+                dispatch({ type: 'reopenSet', setId: set.id });
+                onClose();
+              }}
+            />
+          )}
+          {set.status === 'pending' ? (
+            <ListRow
+              title={t('workout.removeSet')}
+              icon={Trash}
+              destructive
+              divider={false}
+              onPress={() => {
+                dispatch({ type: 'removeSet', setId: set.id });
+                onClose();
+              }}
+            />
+          ) : null}
+        </View>
+      )}
     </View>
   );
 }

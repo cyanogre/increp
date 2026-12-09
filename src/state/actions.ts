@@ -200,3 +200,27 @@ export async function saveSessionRpe(session: WorkoutSession, rpe: number | null
   await saveSession(getDb(), { ...session, sessionRpe: rpe, updatedAt: Date.now() });
   useApp.getState().touch();
 }
+
+// ---------------------------------------------------------------------------
+// Saved sessions (history)
+// ---------------------------------------------------------------------------
+
+/** Persist an edited completed session and recompute affected records. */
+export async function updateSavedSession(session: WorkoutSession, affectedExerciseIds: string[]): Promise<void> {
+  const { saveSession } = await import('@/data/repos/sessions');
+  const { rebuildRecords } = await import('@/data/repos/records');
+  const db = getDb();
+  await saveSession(db, { ...session, updatedAt: Date.now() });
+  if (affectedExerciseIds.length) await rebuildRecords(db, [...new Set(affectedExerciseIds)]);
+  useApp.getState().touch();
+}
+
+/** Delete a session from history and recompute the records it touched. */
+export async function deleteSavedSession(id: string): Promise<void> {
+  const { deleteSession } = await import('@/data/repos/sessions');
+  const { rebuildRecords } = await import('@/data/repos/records');
+  const db = getDb();
+  const exerciseIds = await deleteSession(db, id);
+  await rebuildRecords(db, exerciseIds);
+  useApp.getState().touch();
+}

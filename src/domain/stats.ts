@@ -271,3 +271,147 @@ export function trendSlope(values: number[]): number | null {
   const den = n * sxx - sx * sx;
   return den === 0 ? null : (n * sxy - sx * sy) / den;
 }
+
+// ---------------------------------------------------------------------------
+// Period aggregates for the Progress tab
+// ---------------------------------------------------------------------------
+
+export type Bucket = 'day' | 'week' | 'month';
+
+/** Bucket size that keeps a readable number of columns for the range. */
+export function bucketFor(from: number, to: number): Bucket {
+  const days = (to - from) / DAY_MS;
+  if (days <= 16) return 'day';
+  if (days <= 190) return 'week';
+  return 'month';
+}
+
+export function startOfBucket(ts: number, bucket: Bucket, weekStartsOn: 0 | 1 = 1): number {
+  if (bucket === 'day') return startOfDay(ts);
+  if (bucket === 'week') return startOfWeek(ts, weekStartsOn);
+  const d = new Date(ts);
+  return new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+}
+
+function nextBucket(ts: number, bucket: Bucket): number {
+  if (bucket === 'day') return addDays(ts, 1);
+  if (bucket === 'week') return addDays(ts, 7);
+  const d = new Date(ts);
+  return new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime();
+}
+
+export interface BucketPoint extends Omit<WeeklyPoint, 'weekStart'> {
+  start: number;
+}
+
+/** Totals per day, week or month between `from` and `to` (empty buckets included). */
+export function bucketSeries(sessions: WorkoutSession[], from: number, to: number, bucket: Bucket, weekStartsOn: 0 | 1 = 1): BucketPoint[] {
+  const points: BucketPoint[] = [];
+  const idx = new Map<number, BucketPoint>();
+  for (let b = startOfBucket(from, bucket, weekStartsOn); b <= to; b = nextBucket(b, bucket)) {
+    const p = { start: b, sessions: 0, sets: 0, reps: 0, volume: 0, durationMs: 0 };
+    points.push(p);
+    idx.set(b, p);
+  }
+  for (const s of sessions) {
+    if (s.status !== 'completed' || s.startedAt < from || s.startedAt > to) continue;
+    const p = idx.get(startOfBucket(s.startedAt, bucket, weekStartsOn));
+    if (!p) continue;
+    const t = sessionTotals(s);
+    p.sessions++;
+    p.sets += t.sets;
+    p.reps += t.reps;
+    p.volume = roundDecimals(p.volume + t.volume, 2);
+    p.durationMs += t.durationMs;
+  }
+  return points;
+}
+
+export interface PeriodTotals {
+  sessions: number;
+  sets: number;
+  reps: number;
+  volume: number;
+  durationMs: number;
+}
+
+export function sumTotals(sessions: WorkoutSession[]): PeriodTotals {
+  const out: PeriodTotals = { sessions: 0, sets: 0, reps: 0, volume: 0, durationMs: 0 };
+  for (const s of sessions) {
+    if (s.status !== 'completed') continue;
+    const t = sessionTotals(s);
+    out.sessions++;
+    out.sets += t.sets;
+    out.reps += t.reps;
+    out.volume = roundDecimals(out.volume + t.volume, 2);
+    out.durationMs += t.durationMs;
+  }
+  return out;
+}
+
+export interface Adherence {
+  /** Completed sessions of the program in the window. */
+  done: number;
+  /** Sessions the program's frequency implies for the window (an estimate). */
+  expected: number;
+  /** Performed / planned work sets in those sessions (0–1). */
+  setRatio: number | null;
+}
+
+/**
+ * Program adherence over [from, to], counted only since the program started.
+ * `expected` = days per week × weeks elapsed: an estimate, labelled as such.
+ */
+export function programAdherence(
+  sessions: WorkoutSession[],
+  program: { id: string; startedAt: number | null; days: unknown[] },
+  from: number,
+  to: number,
+): Adherence | null {
+  if (program.startedAt == null || program.days.length === 0) return null;
+  const start = Math.max(from, startOfDay(program.startedAt));
+  if (start > to) return null;
+  const own = sessions.filter((s) => s.status === 'completed' && s.programId === program.id && s.startedAt >= start && s.startedAt <= to);
+  const weeks = Math.max(1, (to - start) / (7 * DAY_MS));
+  const expected = Math.max(1, Math.round(program.days.length * weeks));
+  let planned = 0;
+  let done = 0;
+  for (const s of own) {
+    const t = sessionTotals(s);
+    planned += t.plannedSets;
+    done += t.sets;
+  }
+  return { done: own.length, expected, setRatio: planned ? done / planned : null };
+}
+
+export interface PerformedExercise {
+  exerciseId: string;
+  name: string;
+  sessions: number;
+  lastDate: number;
+  tracking: SessionExercise['config']['tracking'];
+}
+
+/** Exercises with at least one performed work set, most recent first. */
+export function performedExercises(sessions: WorkoutSession[]): PerformedExercise[] {
+  const map = new Map<string, PerformedExercise>();
+  for (const s of sessions) {
+    if (s.status !== 'completed') continue;
+    const seen = new Set<string>();
+    for (const e of s.exercises) {
+      if (performedWorkSets(e).length === 0 || seen.has(e.exerciseId)) continue;
+      seen.add(e.exerciseId);
+      const prev = map.get(e.exerciseId);
+      if (!prev) map.set(e.exerciseId, { exerciseId: e.exerciseId, name: e.exerciseName, sessions: 1, lastDate: s.startedAt, tracking: e.config.tracking });
+      else {
+        prev.sessions++;
+        if (s.startedAt > prev.lastDate) {
+          prev.lastDate = s.startedAt;
+          prev.name = e.exerciseName;
+          prev.tracking = e.config.tracking;
+        }
+      }
+    }
+  }
+  return [...map.values()].sort((a, b) => b.lastDate - a.lastDate);
+}

@@ -85,7 +85,7 @@ export function AnalysisPanel({ days, showNotes = true, compact = false }: { day
                   {t(`taxonomy.groups.${g}`)}
                 </Txt>
                 <View style={[styles.barTrack, { backgroundColor: palette.surfaceAlt }]}>
-                  <View style={[styles.barFill, { width: `${(v / maxGroup) * 100}%`, backgroundColor: palette.accent }]} />
+                  <View style={[styles.barFill, { width: `${(v / maxGroup) * 100}%`, backgroundColor: palette.chartMark }]} />
                 </View>
                 <Txt variant="smallStrong" tabular style={styles.barValue}>
                   {f.num(v, 1)}

@@ -37,7 +37,13 @@ export interface Palette {
   stepDone: string;
   stepPartial: string;
   stepSkipped: string;
+  /**
+   * Muscle heat: [0] is the neutral "no work" fill, [1..4] a validated
+   * sequential ramp (monotone lightness, faintest step ≥ 2:1 vs surface).
+   */
   heat: [string, string, string, string, string];
+  /** Single-series chart marks (bars, lines, dots); ≥ 3:1 vs surface. */
+  chartMark: string;
 }
 
 export const darkPalette: Palette = {
@@ -65,7 +71,8 @@ export const darkPalette: Palette = {
   stepDone: '#C5FA49',
   stepPartial: '#8FB835',
   stepSkipped: '#2A302B',
-  heat: ['#1F2520', '#3A4A1A', '#62821F', '#94C431', '#C5FA49'],
+  heat: ['#252B26', '#55742A', '#7DA62E', '#A5D63B', '#C5FA49'],
+  chartMark: '#C5FA49',
 };
 
 export const lightPalette: Palette = {
@@ -93,7 +100,8 @@ export const lightPalette: Palette = {
   stepDone: '#9BD12A',
   stepPartial: '#C9E58A',
   stepSkipped: '#E4E8E1',
-  heat: ['#E4E8E1', '#E6F7C2', '#C5FA49', '#8FBF1F', '#4B6B00'],
+  heat: ['#E4E8E1', '#8DB935', '#6A951C', '#4A6E0F', '#2E4806'],
+  chartMark: '#4B6B00',
 };
 
 export const fonts = {
