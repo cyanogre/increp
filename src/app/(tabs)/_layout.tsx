@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 import { Redirect, Tabs } from 'expo-router';
+import { playSound } from '@/services/feedback';
 import { ChartLine, Dumbbell, House, LayoutList, Settings } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -26,6 +27,7 @@ export default function TabsLayout() {
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <Tabs
+        screenListeners={{ tabPress: () => playSound('select') }}
         screenOptions={{
           headerShown: false,
           tabBarActiveTintColor: palette.accentText,

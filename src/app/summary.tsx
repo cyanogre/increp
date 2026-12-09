@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { HeartPulse } from 'lucide-react-native';
@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { previousEquivalentSession } from '@/data/repos/sessions';
 import { recommendationBase, type StoredRecommendation } from '@/data/repos/recommendations';
 import { metCorrection, sessionKcal } from '@/domain/body';
+import { playSound } from '@/services/feedback';
 import { CELEBRATED_RECORDS } from '@/domain/records';
 import type { RecommendationStatus, SessionExercise, SetConfiguration, WorkoutSession } from '@/domain/types';
 import { activeElapsedMs, sessionProgress, sessionTotalReps, sessionVolume } from '@/domain/workout';
@@ -76,6 +77,14 @@ function Summary({ session, recommendations, records }: { session: WorkoutSessio
   const improved = records.filter((r) => r.improved && CELEBRATED_RECORDS.includes(r.candidate.type));
   // First values of an exercise are baselines, not records: count exercises.
   const baselines = new Set(records.filter((r) => r.previous == null).map((r) => r.candidate.exerciseId)).size;
+  // One closing sound per summary: a brighter one when there is a new record.
+  const celebrated = useRef(false);
+  const hasRecord = improved.length > 0;
+  useEffect(() => {
+    if (celebrated.current) return;
+    celebrated.current = true;
+    playSound(hasRecord ? 'record' : 'complete');
+  }, [hasRecord]);
   const actionable = recommendations.filter((r) => r.kind !== 'maintain');
   const maintains = recommendations.filter((r) => r.kind === 'maintain');
 

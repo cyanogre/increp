@@ -224,3 +224,67 @@ export async function deleteSavedSession(id: string): Promise<void> {
   await rebuildRecords(db, exerciseIds);
   useApp.getState().touch();
 }
+
+// ---------------------------------------------------------------------------
+// Adapting a program to the user (always proposed first, applied on accept)
+// ---------------------------------------------------------------------------
+
+export interface ProposedSwap {
+  programExerciseId: string;
+  fromId: string;
+  toId: string | null;
+  fromName: string;
+  toName: string | null;
+}
+
+/** Replacements for the exercises the active equipment profile cannot cover. */
+export async function proposeEquipmentSwaps(programId: string): Promise<ProposedSwap[]> {
+  const { planEquipmentSwaps } = await import('@/domain/libraryFilter');
+  const p = await getProgram(getDb(), programId);
+  if (!p) return [];
+  const { profiles, favorites, exclusions } = useApp.getState();
+  const profile = profiles.find((x) => x.isActive) ?? profiles[0];
+  if (!profile) return [];
+  const { byId, exercises } = useLibrary.getState();
+  const swaps = planEquipmentSwaps(p.days, byId, exercises, { favorites, exclusions, available: new Set(profile.equipment) });
+  return swaps.map((s) => ({
+    programExerciseId: p.days[s.day].exercises[s.slot].id,
+    fromId: s.fromId,
+    toId: s.toId,
+    fromName: nameOf(s.fromId),
+    toName: s.toId ? nameOf(s.toId) : null,
+  }));
+}
+
+export async function applyEquipmentSwaps(programId: string, swaps: ProposedSwap[]): Promise<number> {
+  const { replaceProgramExercises } = await import('@/data/repos/programs');
+  const n = await replaceProgramExercises(
+    getDb(),
+    programId,
+    swaps.filter((s) => s.toId).map((s) => ({ programExerciseId: s.programExerciseId, exerciseId: s.toId! })),
+  );
+  useApp.getState().touch();
+  return n;
+}
+
+/** Program exercises whose primary muscles belong to the chosen focus areas. */
+export async function focusExercises(programId: string, focus: readonly string[]): Promise<{ id: string; config: SetConfiguration }[]> {
+  if (focus.length === 0) return [];
+  const { muscleGroupOf } = await import('@/domain/taxonomy');
+  const p = await getProgram(getDb(), programId);
+  if (!p) return [];
+  const byId = useLibrary.getState().byId;
+  return p.days.flatMap((d) =>
+    d.exercises
+      .filter((x) => (byId.get(x.exerciseId)?.primaryMuscles ?? []).some((m) => focus.includes(muscleGroupOf(m) ?? '')))
+      .filter((x) => x.config.setCount < 8)
+      .map((x) => ({ id: x.id, config: x.config })),
+  );
+}
+
+/** Add one set to each given program exercise (accepted by the user). */
+export async function addFocusSets(items: { id: string; config: SetConfiguration }[]): Promise<void> {
+  const { updateProgramExerciseConfig } = await import('@/data/repos/programs');
+  for (const it of items) await updateProgramExerciseConfig(getDb(), it.id, { ...it.config, setCount: it.config.setCount + 1 });
+  useApp.getState().touch();
+}

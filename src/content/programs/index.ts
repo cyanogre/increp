@@ -10,6 +10,7 @@ import type { ProgramInput } from '@/data/repos/programs';
 import { baseTotal, casaMancuernas, express30, resistencia, sinMaterial } from './general';
 import { hibrido5, mancuernasTorsoPierna, ppl3, torsoPierna } from './hypertrophy';
 import { calistenia, fuerzaBase } from './strength';
+import { quemaCasa, quemaLibre } from './fatloss';
 import type { Localized, ProgramTemplate } from './types';
 
 export type { Localized, ProgramTemplate, TemplateDay, TemplateExercise, TemplateTag } from './types';
@@ -26,6 +27,8 @@ export const OFFICIAL_TEMPLATES: readonly ProgramTemplate[] = [
   resistencia,
   calistenia,
   hibrido5,
+  quemaLibre,
+  quemaCasa,
 ];
 
 export const catalogIdForSlug = (slug: string) => `repdb:${slug}`;

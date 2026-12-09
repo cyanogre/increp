@@ -2,7 +2,7 @@
  * Combinable library filters. Within one dimension values are OR-ed (any
  * selected muscle), across dimensions they are AND-ed (muscle AND equipment).
  */
-import { MUSCLE_BY_ID, isCompatible, type MuscleGroup } from './taxonomy';
+import { MUSCLE_BY_ID, isCompatible, usesMachine, type MuscleGroup } from './taxonomy';
 import type { Exercise } from './types';
 
 export interface LibraryFilters {
@@ -17,6 +17,8 @@ export interface LibraryFilters {
   favorites: boolean;
   compatibleOnly: boolean;
   bodyweightOnly: boolean;
+  /** Hide exercises that need a machine, cable or cardio machine. */
+  noMachines: boolean;
   /** Include secondary muscles when filtering by muscle/group. */
   includeSecondary: boolean;
   showExcluded: boolean;
@@ -34,6 +36,7 @@ export const EMPTY_FILTERS: LibraryFilters = {
   favorites: false,
   compatibleOnly: false,
   bodyweightOnly: false,
+  noMachines: false,
   includeSecondary: false,
   showExcluded: false,
 };
@@ -65,6 +68,7 @@ export function matchesFilters(e: Exercise, f: LibraryFilters, ctx: FilterContex
   if (f.favorites && !ctx.favorites.has(e.id)) return false;
   if (f.compatibleOnly && !isCompatible(e.equipment, ctx.available)) return false;
   if (f.bodyweightOnly && e.equipment.length > 0) return false;
+  if (f.noMachines && usesMachine(e.equipment)) return false;
   const muscles = f.includeSecondary ? [...e.primaryMuscles, ...e.secondaryMuscles] : e.primaryMuscles;
   if (f.muscles.length && !f.muscles.some((m) => muscles.includes(m))) return false;
   if (f.groups.length && !muscles.some((m) => f.groups.includes(MUSCLE_BY_ID[m]?.group as MuscleGroup))) return false;
@@ -104,4 +108,58 @@ export function findAlternatives(target: Exercise, all: Exercise[], ctx: FilterC
 export function findVariants(target: Exercise, all: Exercise[]): Exercise[] {
   if (!target.variationGroup) return [];
   return all.filter((e) => e.id !== target.id && !e.deprecated && e.variationGroup === target.variationGroup);
+}
+
+export interface EquipmentSwap {
+  day: number;
+  slot: number;
+  fromId: string;
+  /** Best compatible replacement, or null when none trains the same muscles. */
+  toId: string | null;
+}
+
+/**
+ * Proposed replacements for every exercise of a program that the available
+ * equipment cannot cover. Replacements keep the tracking type (reps or time)
+ * so the configured ladder still makes sense, and a day never receives the
+ * same exercise twice. It only proposes: the caller applies the swaps after
+ * the user accepts them.
+ */
+const LEVEL: Record<string, number> = { beginner: 0, intermediate: 1, advanced: 2 };
+
+/**
+ * Extra cost for a replacement that is harder than the original, changes
+ * between one-sided and two-sided work or is another kind of exercise (a
+ * stretch for a strength move): a swap should keep the session's intent.
+ */
+function swapPenalty(from: Exercise, to: Exercise): number {
+  const harder = Math.max(0, (LEVEL[to.difficulty ?? 'beginner'] ?? 0) - (LEVEL[from.difficulty ?? 'beginner'] ?? 0));
+  const otherKind = from.category && to.category && from.category !== to.category ? 12 : 0;
+  const otherMechanic = from.mechanic && to.mechanic && from.mechanic !== to.mechanic ? 4 : 0;
+  // One level harder is acceptable with a lighter load; two levels is not.
+  return (harder >= 2 ? 20 : harder * 2) + (to.isUnilateral !== from.isUnilateral ? 3 : 0) + otherKind + otherMechanic;
+}
+
+export function planEquipmentSwaps(
+  days: { exercises: { exerciseId: string }[] }[],
+  byId: ReadonlyMap<string, Exercise>,
+  all: Exercise[],
+  ctx: FilterContext,
+): EquipmentSwap[] {
+  const swaps: EquipmentSwap[] = [];
+  days.forEach((d, day) => {
+    const taken = new Set(d.exercises.map((x) => x.exerciseId));
+    d.exercises.forEach((x, slot) => {
+      const ex = byId.get(x.exerciseId);
+      if (!ex || isCompatible(ex.equipment, ctx.available)) return;
+      const pick =
+        findAlternatives(ex, all, ctx, 40)
+          .filter((alt) => alt.tracking === ex.tracking && !taken.has(alt.id))
+          .map((alt, rank) => ({ alt, cost: rank + swapPenalty(ex, alt) }))
+          .sort((a, b) => a.cost - b.cost)[0]?.alt ?? null;
+      if (pick) taken.add(pick.id);
+      swaps.push({ day, slot, fromId: ex.id, toId: pick?.id ?? null });
+    });
+  });
+  return swaps;
 }

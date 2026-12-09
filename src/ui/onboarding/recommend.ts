@@ -1,3 +1,5 @@
+import { FOCUS_AREAS } from '@/domain/focus';
+import type { MuscleGroup } from '@/domain/taxonomy';
 import type { Difficulty, ProgramGoal } from '@/domain/types';
 
 const LEVEL_RANK: Record<Difficulty, number> = { beginner: 0, intermediate: 1, advanced: 2 };
@@ -11,6 +13,8 @@ export interface TemplateFacts {
   minutes: number;
   /** False when the active equipment profile lacks something it needs. */
   compatible: boolean | null;
+  /** Share of the weekly sets that each muscle group receives (0–1). */
+  groupShare?: Partial<Record<MuscleGroup, number>>;
 }
 
 export interface Answers {
@@ -18,6 +22,22 @@ export interface Answers {
   experience: Difficulty | null;
   daysPerWeek: number | null;
   maxMinutes: number | null;
+  /** Body areas the user wants to prioritise (empty: balanced). */
+  focus?: MuscleGroup[];
+}
+
+
+/**
+ * Bonus for templates that already give the chosen areas a generous share of
+ * the weekly sets: +2 when clearly above an even split, +1 when around it.
+ */
+export function focusBonus(share: TemplateFacts['groupShare'], focus: readonly MuscleGroup[] = []): number {
+  if (!share || focus.length === 0) return 0;
+  const even = 1 / FOCUS_AREAS.length;
+  return focus.reduce((sum, g) => {
+    const s = share[g] ?? 0;
+    return sum + (s >= even * 1.2 ? 2 : s >= even * 0.8 ? 1 : 0);
+  }, 0);
 }
 
 /**
@@ -36,6 +56,7 @@ export function scoreTemplate(t: TemplateFacts, a: Answers): number | null {
   if (a.experience) score += t.level === a.experience ? 2 : 1;
   if (a.daysPerWeek) score += t.daysPerWeek === a.daysPerWeek ? 2 : 1;
   if (a.maxMinutes) score += t.minutes <= a.maxMinutes ? 1 : -1;
+  score += focusBonus(t.groupShare, a.focus);
   return score;
 }
 

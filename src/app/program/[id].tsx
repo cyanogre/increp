@@ -27,6 +27,7 @@ import { Screen, Section, Surface } from '@/ui/components/Layout';
 import { Txt } from '@/ui/components/Text';
 import { useDbQuery } from '@/ui/hooks/useDbQuery';
 import { AnalysisPanel } from '@/ui/programs/AnalysisPanel';
+import { adaptToEquipmentFlow } from '@/ui/programs/adapt';
 import { DayView, WeekPlanStrip, weekModifierText } from '@/ui/programs/DayView';
 import { space } from '@/ui/theme/tokens';
 
@@ -226,7 +227,7 @@ export default function ProgramDetail() {
           </Section>
 
           <Section title={t('builder.totals')}>
-            <AnalysisPanel days={p.days} />
+            <AnalysisPanel days={p.days} onAdapt={() => void adaptToEquipmentFlow(p.id, t)} />
           </Section>
         </>
       )}

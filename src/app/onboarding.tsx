@@ -4,7 +4,10 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { saveProfile, setActiveProfile } from '@/data/repos/equipment';
+import { FOCUS_AREAS, toggleFocus, type FocusArea } from '@/domain/focus';
+import { NO_MACHINE_EQUIPMENT } from '@/domain/taxonomy';
 import type { Difficulty, ProgramGoal } from '@/domain/types';
+import { playSound } from '@/services/feedback';
 import { getDb, useApp } from '@/state/app';
 import { Wordmark } from '@/ui/brand/Logo';
 import { Button } from '@/ui/components/Button';
@@ -24,10 +27,10 @@ import { layout, radius, space } from '@/ui/theme/tokens';
 
 const GOALS: ProgramGoal[] = ['fat_loss', 'hypertrophy', 'strength', 'general', 'endurance', 'calisthenics', 'mobility'];
 const LEVELS: Difficulty[] = ['beginner', 'intermediate', 'advanced'];
-const PLACES = ['gym', 'home', 'none', 'outdoor'] as const;
+const PLACES = ['gym', 'free', 'home', 'none', 'outdoor'] as const;
 const STYLES = ['free_weights', 'machines', 'bodyweight', 'short_sessions'] as const;
 const MINUTES = [20, 30, 45, 60, 75, 90];
-const STEPS = ['goal', 'experience', 'body', 'equipment', 'days', 'time', 'preferences', 'recommended'] as const;
+const STEPS = ['goal', 'focus', 'experience', 'body', 'equipment', 'days', 'time', 'preferences', 'recommended'] as const;
 type Step = (typeof STEPS)[number];
 type Place = (typeof PLACES)[number];
 const GOAL_ART: Record<ProgramGoal, ArtName> = {
@@ -39,7 +42,15 @@ const GOAL_ART: Record<ProgramGoal, ArtName> = {
   calisthenics: 'goal-calisthenics',
   mobility: 'goal-mobility',
 };
-const PLACE_ART: Record<Place, ArtName> = { gym: 'program-gym', home: 'program-home', none: 'goal-calisthenics', outdoor: 'program-outdoor' };
+const FOCUS_ART: Record<FocusArea, ArtName> = {
+  chest: 'focus-chest',
+  back: 'focus-back',
+  arms: 'focus-arms',
+  core: 'focus-abs',
+  glutes: 'focus-glutes',
+  legs: 'focus-legs',
+};
+const PLACE_ART: Record<Place, ArtName> = { gym: 'program-gym', free: 'goal-strength', home: 'program-home', none: 'goal-calisthenics', outdoor: 'program-outdoor' };
 
 /** First-run setup. Every answer is optional and editable later in Settings. */
 export default function OnboardingScreen() {
@@ -68,6 +79,8 @@ export default function OnboardingScreen() {
     if (!id && p === 'none') {
       id = profiles.find((x) => x.equipment.length === 0)?.id ?? (await saveProfile(db, { name: t('onboarding.equipmentOptions.none'), equipment: [] }));
     }
+    // Installs from before this profile existed get it created on demand.
+    if (!id && p === 'free') id = await saveProfile(db, { name: t('settings.presetProfiles.free'), equipment: NO_MACHINE_EQUIPMENT });
     if (id) await setActiveProfile(db, id);
     await useApp.getState().refreshProfiles();
     useApp.getState().touch();
@@ -102,7 +115,7 @@ export default function OnboardingScreen() {
     );
   }
 
-  const answers = { goal: prefs.goal, experience: prefs.experience, daysPerWeek: prefs.daysPerWeek, maxMinutes: prefs.maxSessionMinutes };
+  const answers = { goal: prefs.goal, experience: prefs.experience, daysPerWeek: prefs.daysPerWeek, maxMinutes: prefs.maxSessionMinutes, focus: prefs.focusAreas };
   const recommended = recommendTemplates(
     infos.map((i) => ({ ...i, id: i.template.id, goal: i.template.goal, level: i.template.level, daysPerWeek: i.template.daysPerWeek })),
     answers,
@@ -126,6 +139,17 @@ export default function OnboardingScreen() {
           {current === 'goal'
             ? GOALS.map((g) => <Option key={g} art={GOAL_ART[g]} label={t(`programs.goal.${g}`)} selected={prefs.goal === g} onPress={() => set({ goal: g })} testID={`ob-goal-${g}`} />)
             : null}
+          {current === 'focus' ? (
+            <>
+              <Txt color="textSecondary" style={{ marginTop: -space.sm, marginBottom: space.md }}>
+                {t('onboarding.focusHint')}
+              </Txt>
+              <Option art="goal-general" label={t('focus.balanced')} hint={t('focus.balancedHint')} selected={prefs.focusAreas.length === 0} onPress={() => set({ focusAreas: [] })} testID="ob-focus-balanced" />
+              {FOCUS_AREAS.map((a) => (
+                <Option key={a} art={FOCUS_ART[a]} label={t(`focus.${a}`)} selected={prefs.focusAreas.includes(a)} onPress={() => set({ focusAreas: toggleFocus(prefs.focusAreas, a) })} testID={`ob-focus-${a}`} multi />
+              ))}
+            </>
+          ) : null}
           {current === 'experience'
             ? LEVELS.map((l) => (
                 <Option key={l} label={t(`programs.level.${l}`)} hint={t(`onboarding.experienceHints.${l}`)} selected={prefs.experience === l} onPress={() => set({ experience: l })} testID={`ob-level-${l}`} />
@@ -133,7 +157,7 @@ export default function OnboardingScreen() {
             : null}
           {current === 'body' ? <BodyFields prefs={prefs} set={set} /> : null}
           {current === 'equipment'
-            ? PLACES.map((p) => <Option key={p} art={PLACE_ART[p]} label={t(`onboarding.equipmentOptions.${p}`)} selected={place === p} onPress={() => void choosePlace(p)} testID={`ob-place-${p}`} />)
+            ? PLACES.map((p) => <Option key={p} art={PLACE_ART[p]} label={t(`onboarding.equipmentOptions.${p}`)} hint={t(`onboarding.equipmentHints.${p}`)} selected={place === p} onPress={() => void choosePlace(p)} testID={`ob-place-${p}`} />)
             : null}
           {current === 'days' ? (
             <View style={styles.chips}>
@@ -184,14 +208,17 @@ export default function OnboardingScreen() {
   );
 }
 
-function Option({ label, hint, art, selected, onPress, testID }: { label: string; hint?: string; art?: ArtName; selected: boolean; onPress: () => void; testID?: string }) {
+function Option({ label, hint, art, selected, onPress, testID, multi }: { label: string; hint?: string; art?: ArtName; selected: boolean; onPress: () => void; testID?: string; multi?: boolean }) {
   const { palette } = useTheme();
   return (
     <Pressable
       testID={testID}
-      accessibilityRole="radio"
+      accessibilityRole={multi ? 'checkbox' : 'radio'}
       accessibilityState={{ checked: selected }}
-      onPress={onPress}
+      onPress={() => {
+        playSound('select');
+        onPress();
+      }}
       style={({ pressed }) => [
         styles.option,
         {

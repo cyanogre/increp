@@ -15,8 +15,12 @@ import { ART } from '@/ui/illustrations/registry';
 export interface TemplateInfo {
   template: ProgramTemplate;
   minutes: number;
+  /** Estimated kcal per session (null without body weight). */
+  kcal: number | null;
   equipment: string[];
   compatible: boolean | null;
+  /** Share of the weekly sets per muscle group (0–1). */
+  groupShare: Partial<Record<string, number>>;
 }
 
 /** Cover scene by where the program is meant to be trained. */
@@ -56,6 +60,7 @@ export function TemplateCard({ info, onPress }: { info: TemplateInfo; onPress: (
         <Meta value={t('common.daysPerWeek', { count: tpl.daysPerWeek })} />
         <Meta value={t('common.weeks', { count: tpl.weeks })} />
         <Meta value={t('common.approxMinutes', { count: info.minutes })} />
+        {info.kcal != null ? <Meta value={t('body.kcalValue', { value: Math.round(info.kcal) })} /> : null}
       </View>
       {info.compatible === false ? (
         <Txt variant="micro" color="warning">

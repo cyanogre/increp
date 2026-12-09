@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { FOCUS_AREAS, toggleFocus } from '@/domain/focus';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
@@ -36,6 +37,7 @@ import { Txt } from '@/ui/components/Text';
 import { useFormat } from '@/ui/format';
 import { Mascot } from '@/ui/mascot/Mascot';
 import { BodyFields } from '@/ui/settings/BodyFields';
+import { EnergyGuide } from '@/ui/settings/EnergyGuide';
 import { ProfileSheet } from '@/ui/settings/ProfileSheet';
 import { useTheme } from '@/ui/theme/ThemeProvider';
 import { space } from '@/ui/theme/tokens';
@@ -71,6 +73,7 @@ export default function SettingsScreen() {
       <Section title={t('body.title')}>
         <Surface>
           <BodyFields prefs={prefs} set={set} />
+          <EnergyGuide prefs={prefs} />
         </Surface>
       </Section>
       <TrainingDefaults prefs={prefs} set={set} />
@@ -115,6 +118,13 @@ function TrainingProfile({ prefs, set }: SectionProps) {
           <Chips>
             {GOALS.map((g) => (
               <Chip key={g} small label={t(`programs.goal.${g}`)} selected={prefs.goal === g} onPress={() => set({ goal: prefs.goal === g ? null : g })} />
+            ))}
+          </Chips>
+        </Field>
+        <Field label={t('focus.title')} hint={t('focus.hint')}>
+          <Chips>
+            {FOCUS_AREAS.map((a) => (
+              <Chip key={a} small label={t(`focus.${a}`)} selected={prefs.focusAreas.includes(a)} onPress={() => set({ focusAreas: toggleFocus(prefs.focusAreas, a) })} testID={`settings-focus-${a}`} />
             ))}
           </Chips>
         </Field>
@@ -196,7 +206,8 @@ function TrainingDefaults({ prefs, set }: SectionProps) {
           </Txt>
           <Stepper value={prefs.maxLastSetReps} onChange={(v) => v != null && set({ maxLastSetReps: v })} min={8} max={100} style={{ width: 150 }} />
         </View>
-        <ToggleRow title={t('settings.sounds')} value={prefs.sounds} onChange={(v) => set({ sounds: v })} />
+        <ToggleRow title={t('settings.sounds')} subtitle={t('settings.soundsHint')} value={prefs.sounds} onChange={(v) => set({ sounds: v })} testID="settings-sounds" />
+        {prefs.sounds ? <ToggleRow title={t('settings.uiSounds')} subtitle={t('settings.uiSoundsHint')} value={prefs.uiSounds} onChange={(v) => set({ uiSounds: v })} testID="settings-ui-sounds" /> : null}
         <ToggleRow title={t('settings.haptics')} value={prefs.haptics} onChange={(v) => set({ haptics: v })} />
         {Platform.OS !== 'web' ? (
           <ToggleRow title={t('settings.restNotifications')} subtitle={t('settings.restNotificationsHint')} value={prefs.restNotifications} onChange={(v) => void toggleNotifications(v)} />

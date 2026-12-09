@@ -119,6 +119,8 @@ npx eas-cli@latest build --profile development --platform android
 | `npm run lint` | `expo lint` |
 | `npm run catalog:sync` | Descarga y normaliza el catálogo de RepDB |
 | `npm run brand:icons` | Regenera icono, icono adaptativo, favicon y splash desde SVG |
+| `npm run brand:illustrations` | Convierte las ilustraciones y fondos a WebP optimizado |
+| `npm run brand:sounds` | Sintetiza los sonidos de la app en `assets/sounds/` |
 | `npm run doctor` | `expo-doctor` |
 
 Para añadir dependencias, usa `npx expo install <paquete>`: elige la versión

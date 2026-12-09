@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_FILTERS, activeFilterCount, findAlternatives, findVariants, matchesFilters, type FilterContext } from '../libraryFilter';
+import { EMPTY_FILTERS, activeFilterCount, findAlternatives, findVariants, matchesFilters, planEquipmentSwaps, type FilterContext } from '../libraryFilter';
+import { MACHINE_EQUIPMENT, NO_MACHINE_EQUIPMENT, usesMachine } from '../taxonomy';
 import type { Exercise } from '../types';
 
 function ex(id: string, p: Partial<Exercise> = {}): Exercise {
@@ -88,5 +89,40 @@ describe('alternatives and variants', () => {
   });
   it('variants share the variation group', () => {
     expect(findVariants(bench, all).map((e) => e.id)).toEqual(['db-bench']);
+  });
+});
+
+describe('doing without machines', () => {
+  it('classifies machines, cables and cardio machines, not free weights or a bicycle', () => {
+    expect(usesMachine(['cable'])).toBe(true);
+    expect(usesMachine(['smith_machine'])).toBe(true);
+    expect(usesMachine(['treadmill'])).toBe(true);
+    expect(usesMachine(['barbell', 'flat_bench'])).toBe(false);
+    expect(MACHINE_EQUIPMENT.has('bicycle')).toBe(false);
+    expect(NO_MACHINE_EQUIPMENT).toContain('dumbbell');
+    expect(NO_MACHINE_EQUIPMENT).not.toContain('leg_press');
+  });
+  it('the no-machines filter hides machine exercises', () => {
+    const f = { ...EMPTY_FILTERS, noMachines: true };
+    expect(all.filter((e) => matchesFilters(e, f, ctx())).map((e) => e.id)).not.toContain('cable-fly');
+    expect(all.filter((e) => matchesFilters(e, f, ctx())).map((e) => e.id)).toContain('bench');
+  });
+  it('proposes compatible swaps with the same tracking and no duplicates in a day', () => {
+    const plank = ex('plank-machine', { equipment: ['ab_crunch_machine'], tracking: 'time', primaryMuscles: ['rectus_abdominis'] });
+    const byId = new Map(all.concat(plank).map((e) => [e.id, e]));
+    const days = [{ exercises: [{ exerciseId: 'cable-fly' }, { exerciseId: 'bench' }, { exerciseId: 'plank-machine' }] }];
+    const swaps = planEquipmentSwaps(days, byId, all.concat(plank), ctx());
+    expect(swaps).toEqual([
+      { day: 0, slot: 0, fromId: 'cable-fly', toId: 'db-bench' },
+      { day: 0, slot: 2, fromId: 'plank-machine', toId: null },
+    ]);
+  });
+  it('prefers replacements that are not harder than the original', () => {
+    const press = ex('machine-press', { equipment: ['chest_press_machine'], difficulty: 'beginner' });
+    const hard = ex('hard-press', { equipment: ['barbell'], difficulty: 'advanced', variationGroup: null, forceType: 'push', mechanic: 'compound' });
+    const easy = ex('easy-press', { equipment: ['dumbbell'], difficulty: 'beginner', mechanic: 'isolation', forceType: null });
+    const pool = [press, hard, easy];
+    const swaps = planEquipmentSwaps([{ exercises: [{ exerciseId: 'machine-press' }] }], new Map(pool.map((e) => [e.id, e])), pool, ctx());
+    expect(swaps[0].toId).toBe('easy-press');
   });
 });

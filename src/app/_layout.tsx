@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { SwapReviewHost } from '@/ui/programs/SwapReview';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -54,6 +55,7 @@ export default function RootLayout() {
         <ThemeProvider preference={prefs.theme} textScale={prefs.textScale} reduceMotion={prefs.reduceMotion}>
           {status === 'ready' ? <AppStack /> : <BootScreen />}
           <DialogHost />
+          <SwapReviewHost />
           <ToastHost bottomOffset={64} />
         </ThemeProvider>
       </SafeAreaProvider>

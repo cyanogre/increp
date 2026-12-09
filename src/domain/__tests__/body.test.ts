@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ageFrom, bmi, bmiBand, metCorrection, relativeToBodyWeight, restingKcalPerDay, sessionKcal, type BodyProfile } from '../body';
+import { activityFactor, ageFrom, bmi, bmiBand, energyGuide, metCorrection, plannedSessionKcal, relativeToBodyWeight, restingKcalPerDay, sessionKcal, sessionKcalInput, type BodyProfile } from '../body';
 
 const NOW = new Date('2026-12-09T12:00:00Z');
 const man: BodyProfile = { sex: 'male', heightCm: 180, weightKg: 80, birthYear: 1996 };
@@ -47,5 +47,42 @@ describe('body profile', () => {
   it('relative strength', () => {
     expect(relativeToBodyWeight(120, 80)).toBe(1.5);
     expect(relativeToBodyWeight(null, 80)).toBeNull();
+  });
+});
+
+describe('energy guide', () => {
+  const now = new Date('2026-06-01');
+
+  it('needs a complete profile', () => {
+    expect(energyGuide({ ...man, sex: null }, 3, null, now)).toBeNull();
+  });
+  it('scales maintenance with training days', () => {
+    expect(activityFactor(null)).toBe(1.2);
+    expect(activityFactor(3)).toBe(1.375);
+    expect(activityFactor(5)).toBe(1.55);
+    expect(activityFactor(7)).toBe(1.725);
+    // RMR = 800 + 1125 - 150 + 5 = 1780 → × 1.375 = 2447.5 → 2450
+    const g = energyGuide(man, 3, 'general', now)!;
+    expect(g.restingKcal).toBe(1780);
+    expect(g.maintenanceKcal).toBe(2450);
+    expect(g.targetKcal).toBeNull();
+    expect(g.proteinGrams).toEqual({ min: 112, max: 160 });
+  });
+  it('suggests a moderate deficit for fat loss, never below the floor', () => {
+    const g = energyGuide(man, 3, 'fat_loss', now)!;
+    expect(g.targetKcal).toEqual({ min: 1950, max: 2200 });
+    expect(g.proteinGrams).toEqual({ min: 144, max: 176 });
+    const small = energyGuide({ sex: 'female', heightCm: 150, weightKg: 45, birthYear: 1950 }, 0, 'fat_loss', now)!;
+    expect(small.targetKcal!.min).toBeGreaterThanOrEqual(1200);
+    expect(small.targetKcal!.min).toBeGreaterThanOrEqual(small.restingKcal - 25);
+  });
+  it('suggests a small surplus for muscle gain', () => {
+    expect(energyGuide(man, 3, 'hypertrophy', now)!.targetKcal).toEqual({ min: 2600, max: 2750 });
+  });
+  it('estimates planned and logged sessions alike', () => {
+    const p = { sex: null, heightCm: null, weightKg: 70, birthYear: null };
+    expect(plannedSessionKcal([{ met: 6, sets: 3 }, { met: null, sets: 3 }], 60, p)).toBeCloseTo(4.75 * 70);
+    const input = sessionKcalInput({ exercises: [{ exerciseId: 'a', sets: [{ status: 'done' }, { status: 'skipped' }] }] }, 600, () => 8);
+    expect(input).toEqual({ exercises: [{ met: 8, doneSets: 1 }], activeSeconds: 600 });
   });
 });

@@ -9,7 +9,26 @@ import * as Haptics from 'expo-haptics';
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import { useApp } from '@/state/app';
 
-const REST_SOUND = require('../../assets/sounds/rest-end.wav') as number;
+/**
+ * Interface and workout sounds, synthesised for the project
+ * (`npm run brand:sounds`). Event sounds follow `prefs.sounds`; the soft
+ * taps on buttons and chips also need `prefs.uiSounds`.
+ */
+const SOUNDS = {
+  tap: require('../../assets/sounds/tap.wav') as number,
+  select: require('../../assets/sounds/select.wav') as number,
+  'toggle-on': require('../../assets/sounds/toggle-on.wav') as number,
+  'toggle-off': require('../../assets/sounds/toggle-off.wav') as number,
+  'set-done': require('../../assets/sounds/set-done.wav') as number,
+  tick: require('../../assets/sounds/tick.wav') as number,
+  'rest-end': require('../../assets/sounds/rest-end.wav') as number,
+  undo: require('../../assets/sounds/undo.wav') as number,
+  complete: require('../../assets/sounds/complete.wav') as number,
+  record: require('../../assets/sounds/record.wav') as number,
+};
+export type SoundName = keyof typeof SOUNDS;
+const UI_SOUNDS: ReadonlySet<SoundName> = new Set(['tap', 'select', 'toggle-on', 'toggle-off']);
+const VOLUME: Partial<Record<SoundName, number>> = { tap: 0.7, select: 0.6, 'toggle-on': 0.7, 'toggle-off': 0.7 };
 
 export type HapticKind = 'tap' | 'success' | 'warning' | 'select';
 
@@ -30,33 +49,50 @@ export function haptic(kind: HapticKind = 'tap') {
   run().catch(() => undefined);
 }
 
-let player: AudioPlayer | null = null;
+const players = new Map<SoundName, AudioPlayer>();
+const lastPlayed = new Map<SoundName, number>();
 let audioReady = false;
 
-async function ensurePlayer(): Promise<AudioPlayer | null> {
+async function playerFor(name: SoundName): Promise<AudioPlayer | null> {
   try {
     if (!audioReady) {
       audioReady = true;
-      // Never interrupt the user's own music: mix with it.
+      // Never interrupt the user's own music, and stay quiet in silent mode.
       await setAudioModeAsync({ playsInSilentMode: false, interruptionMode: 'mixWithOthers' }).catch(() => undefined);
     }
-    if (!player) player = createAudioPlayer(REST_SOUND);
-    return player;
+    let p = players.get(name);
+    if (!p) {
+      p = createAudioPlayer(SOUNDS[name]);
+      p.volume = VOLUME[name] ?? 1;
+      players.set(name, p);
+    }
+    return p;
   } catch {
     return null;
   }
 }
 
+/** Play one of the app's sounds if the user's preferences allow it. */
+export function playSound(name: SoundName) {
+  const prefs = useApp.getState().prefs;
+  if (!prefs.sounds || (UI_SOUNDS.has(name) && !prefs.uiSounds)) return;
+  // Rapid double triggers (a press that also changes a value) play once.
+  const now = Date.now();
+  if (now - (lastPlayed.get(name) ?? 0) < 60) return;
+  lastPlayed.set(name, now);
+  void playerFor(name).then(async (p) => {
+    if (!p) return;
+    try {
+      await p.seekTo(0);
+      p.play();
+    } catch {
+      // Sound is a nicety; never break anything for it.
+    }
+  });
+}
+
 export async function playRestEnd() {
-  if (!useApp.getState().prefs.sounds) return;
-  const p = await ensurePlayer();
-  if (!p) return;
-  try {
-    await p.seekTo(0);
-    p.play();
-  } catch {
-    // Sound is a nicety; never break the workout for it.
-  }
+  playSound('rest-end');
 }
 
 // ---------------------------------------------------------------------------

@@ -20,7 +20,7 @@ todavía en un dispositivo iOS/Android físico ni en un build nativo.
 
 Comprobaciones de la última iteración (ejecutadas, no supuestas):
 
-- `npx vitest run` → 19 archivos, 174 tests, todos en verde.
+- `npx vitest run` → 19 archivos, 185 tests, todos en verde.
 - `npx tsc --noEmit` → sin errores.
 - `npx expo lint` → sin errores ni avisos.
 - Recorridos web sin errores de consola:
@@ -65,6 +65,37 @@ Implementado y revisado en web, en claro y en oscuro:
     quedan ocultas a los lectores de pantalla.
 - **Objetivo "Perder grasa"** en la bienvenida, Ajustes y el constructor. Las
   recomendaciones priorizan plantillas de resistencia y generales.
+
+## Sonidos, sin máquinas, zonas prioritarias y energía (detalle)
+
+Implementado, con tests, y recorrido en web en claro y en oscuro:
+
+- **Sonidos propios** sintetizados con `npm run brand:sounds`: toque de
+  madera en botones, selección en chips y pestañas, interruptores, serie
+  hecha, cuenta atrás de los 3 últimos segundos del descanso, campana de fin
+  de descanso, deshacer, fin de sesión y récord. Ajustes: "Sonidos" y
+  "Sonidos de los botones". Se mezclan con la música y respetan el modo
+  silencio. En web se comprobó que se cargan los ficheros; falta oírlos en
+  un dispositivo real.
+- **Sin máquinas:**
+  - perfil "Gimnasio sin máquinas" (pesas libres, bancos, barras y
+    accesorios), también en la bienvenida;
+  - filtro rápido "Sin máquinas" en la biblioteca;
+  - "Adaptar a mi material": propone sustitutos que trabajan los mismos
+    músculos, sin subir más de un nivel de dificultad, y el usuario elige
+    cuáles acepta en una hoja de revisión. Se ofrece al usar una plantilla y
+    en el detalle de un programa incompatible.
+- **Zonas prioritarias** (hasta dos: pecho, espalda, brazos, abdomen,
+  glúteos, piernas) en la bienvenida y en Ajustes. Suben en las
+  recomendaciones las plantillas que más series les dedican, y al usar una
+  plantilla se propone añadir una serie a esos ejercicios.
+- **Plantillas para perder grasa:** "Quema Libre" (gimnasio sin máquinas) y
+  "Quema en Casa" (sin material). Los tests comprueban que no usan máquinas.
+- **Calorías:** en vivo durante el entreno, en el detalle de cada sesión, el
+  total del periodo en Progreso y la estimación por sesión en las tarjetas
+  de plantillas. En Ajustes → Sobre ti, una guía diaria estimada: gasto en
+  reposo, mantenimiento, rango para perder grasa o ganar músculo, y
+  proteína. Lleva la advertencia de que no sustituye a un profesional.
 
 ## Fase 6 · Acabado (detalle)
 
@@ -214,11 +245,7 @@ Bloqueantes antes de publicar en tiendas:
 
 Mejoras abiertas:
 
-- Pregunta de zona prioritaria (pecho, abdomen, piernas…): las ilustraciones
-  `focus-*` ya están listas, falta la lógica de recomendación.
-- Plantillas oficiales específicas para perder grasa.
-- Sonidos de interfaz: pendientes de audio con licencia comercial (el plan
-  gratuito de ElevenLabs no lo permite).
+- Oír los sonidos en dispositivos reales y ajustar volúmenes.
 
 - Reordenar ejercicios por arrastre en el constructor (hoy: subir/bajar).
 - Prueba visual del flujo de importación de programas.

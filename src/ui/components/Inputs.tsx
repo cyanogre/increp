@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ComponentRef, type ComponentType, type ReactNode } from 'react';
+import { playSound } from '@/services/feedback';
 import { Platform, Pressable, StyleSheet, Switch, TextInput, View, type StyleProp, type ViewStyle, type TextInputProps } from 'react-native';
 import { Check, ChevronRight, Minus, Plus, type LucideProps } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -63,7 +64,7 @@ export function ListRow({ title, subtitle, value, icon: Icon, left, right, onPre
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled, selected: !!selected }}
       disabled={disabled}
-      onPress={onPress}
+      onPress={onPress ? () => { playSound('tap'); onPress(); } : undefined}
       onLongPress={onLongPress}
       style={({ pressed }) => [rowStyle, pressed && { backgroundColor: palette.surfacePressed }]}
     >
@@ -84,7 +85,7 @@ export function Chip({ label, selected, onPress, icon: Icon, count, testID, smal
       testID={testID}
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
-      onPress={onPress}
+      onPress={onPress ? () => { playSound('select'); onPress(); } : undefined}
       hitSlop={small ? 6 : 0}
       style={({ pressed }) => [
         styles.chip,
@@ -123,7 +124,10 @@ export function Segmented<T extends string | number>({ options, value, onChange,
             key={String(o.value)}
             accessibilityRole="tab"
             accessibilityState={{ selected: sel }}
-            onPress={() => onChange(o.value)}
+            onPress={() => {
+              if (o.value !== value) playSound('select');
+              onChange(o.value);
+            }}
             style={[styles.segment, sel && { backgroundColor: palette.surface, borderColor: palette.lineStrong }]}
           >
             <Txt variant="smallStrong" color={sel ? 'text' : 'textSecondary'} numberOfLines={1}>
@@ -211,7 +215,10 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 9999, decima
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${label ?? ''} −${step}`}
-          onPress={() => bump(-1)}
+          onPress={() => {
+            playSound('select');
+            bump(-1);
+          }}
           disabled={value != null && value <= min}
           style={({ pressed }) => [styles.stepBtn, { width: btn, backgroundColor: pressed ? palette.surfacePressed : 'transparent' }]}
         >
@@ -264,7 +271,10 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 9999, decima
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${label ?? ''} +${step}`}
-          onPress={() => bump(1)}
+          onPress={() => {
+            playSound('select');
+            bump(1);
+          }}
           disabled={value != null && value >= max}
           style={({ pressed }) => [styles.stepBtn, { width: btn, backgroundColor: pressed ? palette.surfacePressed : 'transparent' }]}
         >
@@ -315,11 +325,17 @@ export function ToggleRow({ title, subtitle, value, onChange, testID }: { title:
       testID={testID}
       title={title}
       subtitle={subtitle}
-      onPress={() => onChange(!value)}
+      onPress={() => {
+        playSound(value ? 'toggle-off' : 'toggle-on');
+        onChange(!value);
+      }}
       right={
         <Switch
           value={value}
-          onValueChange={onChange}
+          onValueChange={(v) => {
+            playSound(v ? 'toggle-on' : 'toggle-off');
+            onChange(v);
+          }}
           accessibilityLabel={title}
           trackColor={{ false: palette.lineStrong, true: palette.accent }}
           thumbColor={value ? palette.onAccent : palette.textSecondary}

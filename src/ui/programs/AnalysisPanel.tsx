@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Info } from 'lucide-react-native';
+import { Info, Shuffle } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { analyzeProgram, type ProgramAnalysis } from '@/domain/analysis';
 import { MUSCLE_GROUPS } from '@/domain/taxonomy';
@@ -9,6 +9,7 @@ import type { ProgramDay } from '@/domain/types';
 import { loadStepKg, useActiveProfile, useApp } from '@/state/app';
 import { metaLookup, useLibrary } from '@/state/library';
 import { BodyMap } from '../components/BodyMap';
+import { Button } from '../components/Button';
 import { Tag } from '../components/Feedback';
 import { Row, Section, Surface } from '../components/Layout';
 import { Txt } from '../components/Text';
@@ -34,7 +35,7 @@ export function imbalanceText(t: TFunction, key: string, params: Record<string, 
  * informative notes for a set of program days. Pure presentation over
  * `analyzeProgram`; every number shown is an estimate and labelled as such.
  */
-export function AnalysisPanel({ days, showNotes = true, compact = false }: { days: ProgramDay[]; showNotes?: boolean; compact?: boolean }) {
+export function AnalysisPanel({ days, showNotes = true, compact = false, onAdapt }: { days: ProgramDay[]; showNotes?: boolean; compact?: boolean; onAdapt?: () => void }) {
   const { t } = useTranslation();
   const { palette } = useTheme();
   const f = useFormat();
@@ -111,6 +112,9 @@ export function AnalysisPanel({ days, showNotes = true, compact = false }: { day
             <Txt variant="small" color={missing.length ? 'warning' : 'textSecondary'} style={{ marginTop: space.sm }}>
               {missing.length ? t('programs.needsEquipment', { profile: profile.name }) : t('programs.matchesProfile')}
             </Txt>
+          ) : null}
+          {profile && missing.length && onAdapt ? (
+            <Button label={t('adapt.action', { profile: profile.name })} icon={Shuffle} variant="secondary" onPress={onAdapt} style={{ marginTop: space.md, alignSelf: 'flex-start' }} testID="program-adapt" />
           ) : null}
         </Surface>
       </Section>

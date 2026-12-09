@@ -59,7 +59,7 @@ export function SetEntry({
       reached.current = true;
       void import('@/services/feedback').then((m) => {
         m.haptic('success');
-        void m.playRestEnd();
+        m.playSound('set-done');
       });
     }
   }, [held, holdStart, set.planned.reps]);

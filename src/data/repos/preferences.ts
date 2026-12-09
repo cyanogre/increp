@@ -3,6 +3,7 @@
  * settings never need a schema migration. Unknown or invalid values fall back
  * to defaults.
  */
+import { FOCUS_AREAS, type FocusArea } from '@/domain/focus';
 import type { Sex } from '@/domain/body';
 import type { Difficulty, ProgramGoal } from '@/domain/types';
 import type { WeightUnit } from '@/domain/units';
@@ -26,6 +27,8 @@ export interface Preferences {
   daysPerWeek: number | null;
   maxSessionMinutes: number | null;
   trainingStyle: string[];
+  /** Up to two body areas to prioritise (empty: balanced). */
+  focusAreas: FocusArea[];
   defaultRestSeconds: number;
   defaultStartReps: number;
   defaultRepIncrement: number;
@@ -36,6 +39,8 @@ export interface Preferences {
   progressionEnabled: boolean;
   maxLastSetReps: number;
   sounds: boolean;
+  /** Soft sounds on buttons, chips and switches (needs `sounds`). */
+  uiSounds: boolean;
   haptics: boolean;
   restNotifications: boolean;
   keepAwake: boolean;
@@ -62,6 +67,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   daysPerWeek: null,
   maxSessionMinutes: null,
   trainingStyle: [],
+  focusAreas: [],
   defaultRestSeconds: 90,
   defaultStartReps: 5,
   defaultRepIncrement: 1,
@@ -71,6 +77,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   progressionEnabled: true,
   maxLastSetReps: 25,
   sounds: true,
+  uiSounds: true,
   haptics: true,
   restNotifications: false,
   keepAwake: true,
@@ -102,6 +109,7 @@ const VALIDATORS: Record<keyof Preferences, Validator> = {
   daysPerWeek: nullOr(num(1, 7)),
   maxSessionMinutes: nullOr(num(10, 240)),
   trainingStyle: arrayOf((v) => typeof v === 'string'),
+  focusAreas: (v) => Array.isArray(v) && v.length <= 2 && v.every((x) => (FOCUS_AREAS as readonly unknown[]).includes(x)),
   defaultRestSeconds: num(0, 900),
   defaultStartReps: num(1, 100),
   defaultRepIncrement: num(-10, 20),
@@ -111,6 +119,7 @@ const VALIDATORS: Record<keyof Preferences, Validator> = {
   progressionEnabled: boolean,
   maxLastSetReps: num(8, 100),
   sounds: boolean,
+  uiSounds: boolean,
   haptics: boolean,
   restNotifications: boolean,
   keepAwake: boolean,

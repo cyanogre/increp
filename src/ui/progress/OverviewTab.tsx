@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { bodyOf, sessionKcal, sessionKcalInput } from '@/domain/body';
+import { activeElapsedMs } from '@/domain/workout';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { CalendarRange } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -59,6 +61,16 @@ export function OverviewTab({ sessions, program, now }: { sessions: WorkoutSessi
   const scoped = useMemo(() => inRange(sessions, range.from, range.to), [sessions, range.from, range.to]);
   const totals = useMemo(() => sumTotals(scoped), [scoped]);
   const lookup = useMemo(() => metaLookup(byId), [byId]);
+  const prefs = useApp((st) => st.prefs);
+  const kcal = useMemo(() => {
+    const body = bodyOf(prefs);
+    let sum: number | null = null;
+    for (const s of scoped) {
+      const v = sessionKcal(sessionKcalInput(s, activeElapsedMs(s, s.endedAt ?? s.updatedAt) / 1000, (id) => byId.get(id)?.met ?? null), body);
+      if (v != null) sum = (sum ?? 0) + v;
+    }
+    return sum;
+  }, [scoped, byId, prefs]);
 
   const periods: { key: PeriodKey; label: string }[] = [
     { key: 'week', label: t('progress.period.week') },
@@ -106,6 +118,7 @@ export function OverviewTab({ sessions, program, now }: { sessions: WorkoutSessi
                 }
               />
             ))}
+            {kcal != null ? <StatTile label={t('body.weekKcal')} value={t('body.kcalValue', { value: f.num(Math.round(kcal), 0) })} testID="progress-kcal" /> : null}
           </StatGrid>
 
           <ActivityChart sessions={scoped} from={range.from} to={range.to} f={f} />

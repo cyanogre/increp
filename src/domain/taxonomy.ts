@@ -123,6 +123,22 @@ export const EQUIPMENT_GROUPS: Record<EquipmentGroup, string[]> = {
 
 export const ALL_EQUIPMENT: string[] = Object.values(EQUIPMENT_GROUPS).flat();
 
+/**
+ * Machines: everything a person may want to do without (selectorised and
+ * plate-loaded stations, cables, the Smith machine and cardio machines). An
+ * outdoor bicycle is not a machine here.
+ */
+export const MACHINE_EQUIPMENT: ReadonlySet<string> = new Set([
+  ...EQUIPMENT_GROUPS.machines,
+  'smith_machine',
+  ...EQUIPMENT_GROUPS.cardio.filter((e) => e !== 'bicycle'),
+]);
+
+export const usesMachine = (equipment: readonly string[]) => equipment.some((e) => MACHINE_EQUIPMENT.has(e));
+
+/** A full gym minus the machines: free weights, benches, racks, bars and small gear. */
+export const NO_MACHINE_EQUIPMENT: string[] = ALL_EQUIPMENT.filter((e) => !MACHINE_EQUIPMENT.has(e));
+
 export function equipmentGroupOf(id: string): EquipmentGroup | null {
   for (const [g, ids] of Object.entries(EQUIPMENT_GROUPS)) if (ids.includes(id)) return g as EquipmentGroup;
   return null;
@@ -139,6 +155,7 @@ export const DEFAULT_EQUIPMENT_PROFILES: EquipmentProfileSeed[] = [
   { key: 'home', equipment: ['dumbbell', 'resistance_band', 'loop_band', 'flat_bench'] },
   { key: 'travel', equipment: ['dumbbell', 'cable', 'flat_bench', 'lat_pulldown_machine', 'leg_press', 'chest_press_machine', 'seated_row_machine', 'treadmill', 'stationary_bike'] },
   { key: 'outdoor', equipment: ['pull_up_bar', 'dip_station'] },
+  { key: 'free', equipment: NO_MACHINE_EQUIPMENT },
 ];
 
 /** An exercise is compatible when every piece of equipment it needs is available. */

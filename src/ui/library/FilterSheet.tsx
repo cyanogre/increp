@@ -32,7 +32,7 @@ export function FilterSheet({ visible, onClose, filters, onChange, resultCount, 
       title={t('library.filters')}
       footer={
         <View style={styles.footer}>
-          <Button label={t('library.filter.clear')} variant="ghost" onPress={() => onChange({ ...EMPTY_FILTERS, favorites: filters.favorites, compatibleOnly: filters.compatibleOnly })} style={styles.flex} />
+          <Button label={t('library.filter.clear')} variant="ghost" onPress={() => onChange({ ...EMPTY_FILTERS, favorites: filters.favorites, compatibleOnly: filters.compatibleOnly, noMachines: filters.noMachines })} style={styles.flex} />
           <Button label={t('library.filter.apply', { count: resultCount })} onPress={onClose} style={styles.flex} />
         </View>
       }
@@ -41,6 +41,7 @@ export function FilterSheet({ visible, onClose, filters, onChange, resultCount, 
       <Group title={t('library.filter.muscle')}>{chips('muscles', muscles.map((m) => m.id), (v) => t(`taxonomy.muscles.${v}`))}</Group>
       <ToggleRow title={t('exercise.musclesSecondary')} value={filters.includeSecondary} onChange={(v) => onChange({ ...filters, includeSecondary: v })} />
       <ToggleRow title={t('library.filter.bodyweightOnly')} value={filters.bodyweightOnly} onChange={(v) => onChange({ ...filters, bodyweightOnly: v })} />
+      <ToggleRow title={t('library.noMachines')} subtitle={t('library.noMachinesHint')} value={filters.noMachines} onChange={(v) => onChange({ ...filters, noMachines: v })} />
       {Object.entries(EQUIPMENT_GROUPS).map(([g, ids]) => {
         const used = ids.filter((id) => usedEquipment.has(id));
         if (used.length === 0) return null;

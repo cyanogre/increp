@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { bodyOf, sessionKcal, sessionKcalInput } from '@/domain/body';
+import { useLibrary } from '@/state/library';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChartLine, Ellipsis, HeartPulse, NotebookPen, Trash } from 'lucide-react-native';
@@ -59,6 +61,8 @@ function Detail({ session, previous }: { session: WorkoutSession; previous: Work
   const [notes, setNotes] = useState(session.notes);
   const [editing, setEditing] = useState<{ set: SessionSet; exercise: SessionExercise; title: string } | null>(null);
   const tot = sessionTotals(session);
+  const byId = useLibrary((s) => s.byId);
+  const kcal = sessionKcal(sessionKcalInput(session, tot.durationMs / 1000, (id) => byId.get(id)?.met ?? null), bodyOf(prefs));
 
   const apply = async (action: WorkoutAction, affected: string[]) => {
     const next = reduceWorkout(session, action, { now: Date.now(), newId, loadStep: loadStepKg(prefs) });
@@ -90,6 +94,7 @@ function Detail({ session, previous }: { session: WorkoutSession; previous: Work
         <StatTile label={t('summary.sets')} value={`${tot.sets}/${tot.plannedSets}`} />
         <StatTile label={t('summary.reps')} value={f.num(tot.reps, 0)} />
         <StatTile label={t('summary.volume')} value={tot.volume > 0 ? f.volume(tot.volume) : '—'} />
+        {kcal != null ? <StatTile label={t('body.kcal')} value={t('body.kcalValue', { value: f.num(Math.round(kcal), 0) })} testID="session-kcal" /> : null}
       </StatGrid>
 
       {previous ? <SessionComparison current={session} previous={previous} /> : null}

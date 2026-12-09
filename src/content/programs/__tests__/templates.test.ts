@@ -4,6 +4,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { analyzeProgram, type ExerciseMeta } from '@/domain/analysis';
 import { hasBlockingIssues, validateSetConfiguration } from '@/domain/ladder';
+import { usesMachine } from '@/domain/taxonomy';
 import {
   OFFICIAL_TEMPLATES,
   catalogIdForSlug,
@@ -51,7 +52,7 @@ describe('official program templates', () => {
 
   it('cover every requested category', () => {
     const goals = new Set(OFFICIAL_TEMPLATES.map((t) => t.goal));
-    for (const g of ['general', 'hypertrophy', 'strength', 'endurance', 'calisthenics']) expect(goals.has(g as never)).toBe(true);
+    for (const g of ['general', 'fat_loss', 'hypertrophy', 'strength', 'endurance', 'calisthenics']) expect(goals.has(g as never)).toBe(true);
     const days = new Set(OFFICIAL_TEMPLATES.map((t) => t.daysPerWeek));
     for (const d of [2, 3, 4, 5]) expect(days.has(d)).toBe(true);
     const tags = new Set(OFFICIAL_TEMPLATES.flatMap((t) => t.tags));
@@ -156,6 +157,7 @@ describe('official program templates', () => {
         const a = analyzeProgram(templateDays(t, 'es').days, lookup);
         if (t.tags.includes('no_equipment')) expect(a.equipment.filter((x) => !NO_EQUIPMENT.has(x)), t.id).toEqual([]);
         if (t.tags.includes('dumbbells')) expect(a.equipment.filter((x) => !HOME_DB.has(x)), t.id).toEqual([]);
+        if (t.goal === 'fat_loss') expect(a.equipment.filter((x) => usesMachine([x])), `${t.id} uses no machines`).toEqual([]);
         if (t.tags.includes('calisthenics'))
           expect(a.equipment.filter((x) => !['pull_up_bar', 'dip_station'].includes(x)), t.id).toEqual([]);
         expect(a.imbalances, t.id).toEqual([]);

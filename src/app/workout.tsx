@@ -23,8 +23,9 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { exerciseHistory } from '@/data/repos/sessions';
 import type { SessionExercise, SessionSet, WorkoutSession } from '@/domain/types';
+import { bodyOf, sessionKcal, sessionKcalInput } from '@/domain/body';
 import { activeElapsedMs, currentSet, restRemainingMs, sessionProgress } from '@/domain/workout';
-import { cancelRestNotification, haptic, playRestEnd, scheduleRestNotification } from '@/services/feedback';
+import { cancelRestNotification, haptic, playRestEnd, playSound, scheduleRestNotification } from '@/services/feedback';
 import { abandonWorkout, addExercisesToSession, finishWorkout } from '@/state/actions';
 import { useApp } from '@/state/app';
 import { exerciseName, useLibrary } from '@/state/library';
@@ -121,6 +122,12 @@ function ActiveWorkout({ session }: { session: WorkoutSession }) {
     }
   }, [remaining, restEndsAt, paused]);
 
+  // Countdown ticks for the last three seconds of the rest.
+  const restSecondsLeft = restEndsAt != null && !paused ? Math.ceil(remaining / 1000) : null;
+  useEffect(() => {
+    if (restSecondsLeft != null && restSecondsLeft >= 1 && restSecondsLeft <= 3) playSound('tick');
+  }, [restSecondsLeft]);
+
   // Previous performance of this exercise (equivalent slot first).
   const previous = useDbQuery(
     async (db) => {
@@ -143,8 +150,12 @@ function ActiveWorkout({ session }: { session: WorkoutSession }) {
   const complete = (r: { reps: number; load: number | null; rir: number | null; pain: boolean }) => {
     if (!set) return;
     haptic('tap');
+    playSound('set-done');
     dispatch({ type: 'completeSet', setId: set.id, reps: r.reps, load: r.load, rir: r.rir, pain: r.pain });
-    toast(t('workout.setLogged'), { actionLabel: t('common.undo'), onAction: () => useWorkout.getState().undo(), duration: 3500 });
+    toast(t('workout.setLogged'), { actionLabel: t('common.undo'), onAction: () => {
+        playSound('undo');
+        useWorkout.getState().undo();
+      }, duration: 3500 });
   };
 
   const doUndo = () => {
@@ -203,6 +214,7 @@ function ActiveWorkout({ session }: { session: WorkoutSession }) {
       (prevSets.some((s) => s.actual.load) ? ` @ ${f.weight(Math.max(...prevSets.map((s) => s.actual.load ?? 0)))}` : '')
     : null;
   const elapsed = activeElapsedMs(session, now);
+  const liveKcal = sessionKcal(sessionKcalInput(session, Math.floor(elapsed / 1000), (id) => byId.get(id)?.met ?? null), bodyOf(prefs));
   const workSets = exercise?.sets.filter((s) => s.kind === 'work') ?? [];
   const warmSets = exercise?.sets.filter((s) => s.kind === 'warmup') ?? [];
   const setLabel = set
@@ -216,7 +228,7 @@ function ActiveWorkout({ session }: { session: WorkoutSession }) {
       back
       onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
       title={session.name}
-      subtitle={`${f.clock(Math.floor(elapsed / 1000))} · ${t('workout.progress', { done: progress.resolvedSets, total: progress.totalSets })}`}
+      subtitle={`${f.clock(Math.floor(elapsed / 1000))} · ${t('workout.progress', { done: progress.resolvedSets, total: progress.totalSets })}${liveKcal != null ? ` · ${t('body.kcalValue', { value: f.num(Math.round(liveKcal), 0) })}` : ''}`}
       right={
         <>
           <IconButton icon={Undo2} label={t('common.undo')} onPress={doUndo} disabled={!canUndo} testID="workout-undo" />

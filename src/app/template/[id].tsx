@@ -10,6 +10,7 @@ import { EmptyState, Tag, confirmDialog, toast } from '@/ui/components/Feedback'
 import { Row, Screen, Section, Surface } from '@/ui/components/Layout';
 import { Txt } from '@/ui/components/Text';
 import { AnalysisPanel } from '@/ui/programs/AnalysisPanel';
+import { adaptToEquipmentFlow, boostFocusFlow } from '@/ui/programs/adapt';
 import { DayView, WeekPlanStrip, weekModifierText } from '@/ui/programs/DayView';
 import { space } from '@/ui/theme/tokens';
 
@@ -38,6 +39,9 @@ export default function TemplateDetail() {
       const res = await createProgramFromTemplate(tpl.id);
       if (res.missing.length) toast(t('programs.importMissing', { count: res.missing.length }));
       else toast(t('programs.usedTemplate'));
+      // Proposals only: each one asks before changing the new copy.
+      await adaptToEquipmentFlow(res.id, t, { quietWhenNothing: true });
+      await boostFocusFlow(res.id, t);
       if (edit) {
         router.replace({ pathname: '/program/edit/[id]', params: { id: res.id } });
         return;

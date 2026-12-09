@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
+import { playSound } from '@/services/feedback';
 import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { LucideProps } from 'lucide-react-native';
 import { useTheme } from '../theme/ThemeProvider';
@@ -63,7 +64,7 @@ export function Button({
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!disabled, busy: !!loading }}
       disabled={disabled || loading}
-      onPress={onPress}
+      onPress={onPress ? () => { playSound('tap'); onPress(); } : undefined}
       onLongPress={onLongPress}
       style={({ pressed }) => [
         styles.base,
@@ -117,7 +118,7 @@ export function IconButton({ icon: Icon, label, onPress, onLongPress, size = tou
       accessibilityState={{ disabled: !!disabled, selected: !!active }}
       disabled={disabled}
       hitSlop={size < touch.min ? (touch.min - size) / 2 : 0}
-      onPress={onPress}
+      onPress={onPress ? () => { playSound('tap'); onPress(); } : undefined}
       onLongPress={onLongPress}
       style={({ pressed }) => [
         {

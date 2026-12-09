@@ -103,8 +103,10 @@ Herramientas solo de desarrollo, no incluidas en la app: TypeScript
 - **Patrón seigaiha y sello hanko:** el seigaiha es un motivo tradicional
   japonés de dominio público. Ambos se dibujan con código desde cero
   (`src/ui/decor/Decor.tsx`).
-- **Sonido de fin de descanso** (`assets/sounds/rest-end.wav`): tono
-  sintetizado por código para el proyecto (senoides con envolvente). No
-  procede de librerías de sonidos.
+- **Sonidos** (`assets/sounds/*.wav`): sintetizados por código para el
+  proyecto con `npm run brand:sounds` (`scripts/brand/render-sounds.mjs`):
+  golpes de madera, cuerdas pulsadas (Karplus-Strong) y una campana *rin*
+  con parciales inarmónicos. No contienen muestras ni proceden de librerías
+  de sonidos ni de generadores de terceros.
 - **Plantillas de programas oficiales** (`src/content/programs/`): redactadas
   para INCREP.

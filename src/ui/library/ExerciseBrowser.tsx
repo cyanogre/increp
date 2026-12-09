@@ -1,6 +1,6 @@
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { Map as MapIcon, Search, SlidersHorizontal, Star, X } from 'lucide-react-native';
+import { Map as MapIcon, Search, SlidersHorizontal, Star, X, Ban } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { EMPTY_FILTERS, activeFilterCount, matchesFilters, type LibraryFilters } from '@/domain/libraryFilter';
 import { MUSCLE_BY_ID, isCompatible } from '@/domain/taxonomy';
@@ -101,6 +101,7 @@ export function ExerciseBrowser({ mode, multi, initialFilters, onOpen, onConfirm
         <Chip label={t('library.filters')} icon={SlidersHorizontal} selected={filterCount > 0} count={filterCount || undefined} onPress={() => setSheet(true)} />
         <Chip label={t('library.bodyMap')} icon={MapIcon} selected={showMap} onPress={() => setShowMap((v) => !v)} />
         <Chip label={t('library.favorites')} icon={Star} selected={filters.favorites} onPress={() => setFilters((f) => ({ ...f, favorites: !f.favorites }))} />
+        <Chip label={t('library.noMachines')} icon={Ban} selected={filters.noMachines} onPress={() => setFilters((f) => ({ ...f, noMachines: !f.noMachines }))} testID="library-no-machines" />
         {profile ? (
           <Chip
             label={t('library.onlyCompatible', { profile: profile.name })}

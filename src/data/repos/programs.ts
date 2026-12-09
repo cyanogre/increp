@@ -405,6 +405,25 @@ export async function updateProgramExerciseConfig(db: Db, programExerciseId: str
   return r.changes > 0;
 }
 
+/**
+ * Point program exercises at other exercises (e.g. accepted equipment swaps),
+ * keeping their ladder configuration, notes and position.
+ */
+export async function replaceProgramExercises(db: Db, programId: string, swaps: { programExerciseId: string; exerciseId: string }[], now = Date.now()): Promise<number> {
+  let changed = 0;
+  await db.transaction(async (tx) => {
+    for (const s of swaps) {
+      const r = await tx.run(
+        'UPDATE program_exercises SET exercise_id = ? WHERE id = ? AND day_id IN (SELECT id FROM program_days WHERE program_id = ?)',
+        [s.exerciseId, s.programExerciseId, programId],
+      );
+      changed += r.changes;
+    }
+    if (changed) await tx.run('UPDATE programs SET updated_at = ? WHERE id = ?', [now, programId]);
+  });
+  return changed;
+}
+
 export async function getProgramExercise(db: Db, programExerciseId: string): Promise<(ProgramExercise & { dayId: string; programId: string }) | null> {
   const r = await db.first<PeRow & { program_id: string }>(
     'SELECT pe.*, d.program_id FROM program_exercises pe JOIN program_days d ON d.id = pe.day_id WHERE pe.id = ?',
