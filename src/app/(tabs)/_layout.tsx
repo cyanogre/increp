@@ -1,8 +1,9 @@
 import { View } from 'react-native';
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import { ChartLine, Dumbbell, House, LayoutList, Settings } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useApp } from '@/state/app';
 import { useTheme } from '@/ui/theme/ThemeProvider';
 import { fonts } from '@/ui/theme/tokens';
 import { ACTIVE_WORKOUT_BAR_HEIGHT, ActiveWorkoutBar, useHasOpenWorkout } from '@/ui/workout/ActiveWorkoutBar';
@@ -12,6 +13,7 @@ export default function TabsLayout() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const hasWorkout = useHasOpenWorkout();
+  const onboardingDone = useApp((s) => s.prefs.onboardingDone);
   const tabBarHeight = 60 + insets.bottom;
   const icon = (Icon: typeof House) => {
     const TabIcon = ({ color, focused }: { color: unknown; focused: boolean }) => (
@@ -19,6 +21,8 @@ export default function TabsLayout() {
     );
     return TabIcon;
   };
+  // First run: the welcome flow comes before anything else (it can be skipped in one tap).
+  if (!onboardingDone) return <Redirect href="/onboarding" />;
   return (
     <View style={{ flex: 1, backgroundColor: palette.bg }}>
       <Tabs

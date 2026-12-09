@@ -21,6 +21,7 @@ import {
 } from '@/domain/stats';
 import type { MuscleGroup } from '@/domain/taxonomy';
 import type { Program, WorkoutSession } from '@/domain/types';
+import { useApp } from '@/state/app';
 import { metaLookup, useLibrary } from '@/state/library';
 import { BodyMap } from '../components/BodyMap';
 import { Button } from '../components/Button';
@@ -47,6 +48,7 @@ type Metric = 'volume' | 'sets' | 'sessions' | 'duration';
  * Every figure comes from recorded sets; estimates are labelled.
  */
 export function OverviewTab({ sessions, program, now }: { sessions: WorkoutSession[]; program: Program | null; now: number }) {
+  const visibleMetrics = useApp((st) => st.prefs.visibleMetrics);
   const { t } = useTranslation();
   const f = useFormat();
   const byId = useLibrary((s) => s.byId);
@@ -89,11 +91,21 @@ export function OverviewTab({ sessions, program, now }: { sessions: WorkoutSessi
       ) : (
         <>
           <StatGrid>
-            <StatTile label={t('progress.metrics.sessions')} value={f.num(totals.sessions, 0)} />
-            <StatTile label={t('progress.metrics.sets')} value={f.num(totals.sets, 0)} />
-            <StatTile label={t('progress.metrics.reps')} value={f.num(totals.reps, 0)} />
-            <StatTile label={t('progress.metrics.volume')} value={totals.volume > 0 ? f.volume(totals.volume) : '—'} />
-            <StatTile label={t('progress.metrics.duration')} value={f.duration(totals.durationMs / 1000)} />
+            {TILE_METRICS.filter((k) => visibleMetrics.includes(k)).map((k) => (
+              <StatTile
+                key={k}
+                label={t(`progress.metrics.${k}`)}
+                value={
+                  k === 'volume'
+                    ? totals.volume > 0
+                      ? f.volume(totals.volume)
+                      : '—'
+                    : k === 'duration'
+                      ? f.duration(totals.durationMs / 1000)
+                      : f.num(totals[k], 0)
+                }
+              />
+            ))}
           </StatGrid>
 
           <ActivityChart sessions={scoped} from={range.from} to={range.to} f={f} />
@@ -309,6 +321,9 @@ function RangeSheet({
     </Sheet>
   );
 }
+
+/** Metrics that have a summary tile; which ones show is a user preference. */
+const TILE_METRICS = ['sessions', 'sets', 'reps', 'volume', 'duration'] as const;
 
 const styles = StyleSheet.create({
   chips: { gap: space.xs, paddingHorizontal: space.lg },

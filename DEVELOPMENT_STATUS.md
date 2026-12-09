@@ -16,15 +16,71 @@ todavía en un dispositivo iOS/Android físico ni en un build nativo.
 | 3 · Programas (plantillas oficiales, constructor, import/export) | Hecha | Tests + recorrido web |
 | 4 · Entrenamiento y resumen | Hecha (ver límites) | Tests + 3 recorridos web |
 | 5 · Estadísticas, historial, detalle de sesión | Hecha | Tests + recorrido web |
-| 6 · Hoy, onboarding, ajustes, copias, licencias, documentación | Pendiente | — |
+| 6 · Hoy, onboarding, ajustes, copias, licencias, documentación | Hecha | Tests + recorridos web (claro y oscuro) |
 
 Comprobaciones de la última iteración (ejecutadas, no supuestas):
 
-- `npx vitest run` → 16 archivos, 160 tests, todos en verde.
+- `npx vitest run` → 18 archivos, 168 tests, todos en verde.
 - `npx tsc --noEmit` → sin errores.
 - `npx expo lint` → sin errores ni avisos.
-- Recorrido web: registrar una sesión, revisar Progreso (resumen, historial,
-  ejercicios, récords), estadísticas de un ejercicio. Sin errores de consola.
+- Recorridos web sin errores de consola:
+  - bienvenida completa → Hoy → Ajustes → Licencias, en tema claro y oscuro;
+  - ciclo de datos: registrar una sesión, crear la copia, exportar CSV y
+    JSON, borrar todo, restaurar la copia y comprobar que vuelven el programa,
+    la siguiente sesión y el ajuste sugerido.
+
+## Fase 6 · Acabado (detalle)
+
+Implementado y probado en web:
+
+- **Bienvenida** (`/onboarding`):
+  - aparece en el primer arranque y se puede saltar en un toque;
+  - seis preguntas: objetivo, experiencia, equipamiento, días, tiempo y
+    preferencias, y al final programas recomendados;
+  - la recomendación (`src/ui/onboarding/recommend.ts`, con tests) descarta
+    plantillas con equipamiento incompatible, de nivel superior, con más días
+    de los disponibles o con más de 10 minutos sobre el tiempo elegido;
+  - el equipamiento elegido activa el perfil correspondiente;
+  - se puede repetir desde Ajustes.
+- **Hoy:**
+  - saludo según la hora y fecha larga;
+  - tarjeta principal con mascota: retomar la sesión abierta, siguiente día
+    del programa con "Empezar" y "Cambiar día", o "Sin programa activo";
+  - bloques: progreso del programa, próximas sesiones, ajustes sugeridos,
+    último entrenamiento, últimos 7 días y entrenamiento libre;
+  - los bloques visibles y su orden se configuran en Ajustes.
+- **Ajustes:**
+  - perfil de entrenamiento;
+  - valores por defecto: unidades kg/lb (las cargas se guardan en kg),
+    incremento de carga, descanso, escalera, recomendaciones de progresión,
+    techo de reps, sonidos, vibración, notificación de descanso (solo nativo)
+    y pantalla encendida;
+  - perfiles de equipamiento: crear, editar, activar y borrar, conservando
+    siempre al menos uno;
+  - tema, idioma, inicio de semana, métricas visibles y pantalla de inicio;
+  - tamaño de texto y reducir animaciones.
+- **Datos:**
+  - copia de seguridad JSON (sin catálogo);
+  - restauración atómica con confirmación; rechaza copias de una versión más
+    nueva y archivos no válidos;
+  - exportación del historial en CSV (con protección contra inyección de
+    fórmulas) y en JSON;
+  - "Eliminar todos mis datos" con confirmación: tras borrar, la app vuelve a
+    la bienvenida.
+- **Privacidad y licencias:**
+  - sección de privacidad con la mascota;
+  - atribución de RepDB, versión del catálogo y créditos;
+  - pantalla `/licenses` con enlaces;
+  - aviso médico y versión de la app.
+- **Documentación:** `README.md`, `CLAUDE.md` y `THIRD_PARTY_LICENSES.md`,
+  con la revisión de licencias del árbol de dependencias de producción.
+
+Solo comprobado por tipos (sin prueba en dispositivo):
+
+- Compartir archivos con `expo-sharing` y elegir la copia con
+  `expo-document-picker` en iOS/Android. En web se usan descarga y selector
+  de archivos, y sí están probados.
+- Permiso de notificaciones al activar el aviso de fin de descanso.
 
 ## Fase 4 · Entrenamiento (detalle)
 
@@ -111,12 +167,13 @@ Convenciones visibles en la app: una serie cuenta 1 para músculos principales y
 
 Bloqueantes antes de publicar en tiendas:
 
-- Pantalla de licencias en Ajustes con la atribución obligatoria de RepDB
-  ("Exercise data by RepDB (repdb.co)") y `THIRD_PARTY_LICENSES.md`.
-- Builds nativos (EAS) y prueba en dispositivos reales de háptica, sonido,
-  notificaciones, teclado y áreas seguras.
-- Fase 6 completa (Hoy, Ajustes y onboarding siguen siendo pantallas
-  provisionales).
+- Builds nativos (EAS; falta `eas.json` y el proyecto de EAS, que requieren
+  la cuenta del propietario) y prueba en dispositivos reales: háptica, sonido,
+  notificaciones, compartir y abrir archivos, teclado y áreas seguras.
+- Fichas de tienda: política de privacidad publicada (el contenido ya está en
+  la app), capturas y textos.
+- Revisión legal final de la licencia de RepDB por el propietario antes de
+  publicar.
 
 Mejoras abiertas:
 

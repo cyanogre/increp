@@ -88,12 +88,13 @@ export function DialogHost() {
             </Txt>
           ) : null}
           <View style={styles.dialogActions}>
-            <Button label={current?.cancelLabel ?? t('common.cancel')} variant="ghost" onPress={() => close(false)} style={styles.flex} />
+            <Button label={current?.cancelLabel ?? t('common.cancel')} variant="ghost" onPress={() => close(false)} style={styles.flex} testID="dialog-cancel" />
             <Button
               label={current?.confirmLabel ?? t('common.confirm')}
               variant={current?.destructive ? 'danger' : 'primary'}
               onPress={() => close(true)}
               style={styles.flex}
+              testID="dialog-confirm"
             />
           </View>
         </View>

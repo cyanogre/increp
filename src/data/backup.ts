@@ -132,9 +132,11 @@ export async function restoreBackup(db: Db, raw: unknown): Promise<RestoreResult
 // Open formats: CSV and JSON exports of training history
 // ---------------------------------------------------------------------------
 
-function csvCell(v: unknown): string {
+export function csvCell(v: unknown): string {
   if (v == null) return '';
-  const s = String(v);
+  let s = String(v);
+  // Text starting like a formula would run in spreadsheet apps: neutralise it.
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

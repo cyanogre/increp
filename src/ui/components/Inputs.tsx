@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentRef, type ComponentType, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Switch, TextInput, View, type StyleProp, type ViewStyle, type TextInputProps } from 'react-native';
+import { Platform, Pressable, StyleSheet, Switch, TextInput, View, type StyleProp, type ViewStyle, type TextInputProps } from 'react-native';
 import { Check, ChevronRight, Minus, Plus, type LucideProps } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { clamp, roundDecimals } from '@/domain/units';
@@ -321,6 +321,8 @@ export function ToggleRow({ title, subtitle, value, onChange, testID }: { title:
           trackColor={{ false: palette.lineStrong, true: palette.accent }}
           thumbColor={value ? palette.onAccent : palette.textSecondary}
           ios_backgroundColor={palette.lineStrong}
+          // react-native-web paints the "on" thumb with its own teal unless told otherwise.
+          {...(Platform.OS === 'web' ? ({ activeThumbColor: palette.onAccent } as object) : null)}
         />
       }
     />
