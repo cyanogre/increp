@@ -152,6 +152,8 @@ export interface StepperProps {
   size?: 'md' | 'lg';
   allowNull?: boolean;
   nullLabel?: string;
+  /** Value the first +/− press jumps to when the field is empty (e.g. 170 cm). */
+  startAt?: number;
   format?: (v: number) => string;
   /** Convert the shown value to/from the stored value (e.g. kg ↔ lb). */
   testID?: string;
@@ -164,7 +166,7 @@ function parseNumber(s: string): number | null {
   return s.trim() === '' || !Number.isFinite(n) ? null : n;
 }
 
-export function Stepper({ value, onChange, step = 1, min = 0, max = 9999, decimals = 0, unit, label, size = 'md', allowNull, nullLabel = '—', format, testID, invalid, style }: StepperProps) {
+export function Stepper({ value, onChange, step = 1, min = 0, max = 9999, decimals = 0, unit, label, size = 'md', allowNull, nullLabel = '—', startAt, format, testID, invalid, style }: StepperProps) {
   const { palette, type } = useTheme();
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
@@ -190,6 +192,7 @@ export function Stepper({ value, onChange, step = 1, min = 0, max = 9999, decima
   const bump = (dir: 1 | -1) => {
     // From "not set", the first + jumps to the first useful value (e.g. 2.5 kg, not 0).
     if (value == null) {
+      if (startAt != null) return onChange(clamp(startAt, min, max));
       onChange(dir > 0 ? clamp(min > 0 ? min : step, min, max) : min);
       return;
     }

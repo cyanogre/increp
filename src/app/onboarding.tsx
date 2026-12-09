@@ -14,6 +14,7 @@ import { Txt } from '@/ui/components/Text';
 import { Seigaiha } from '@/ui/decor/Decor';
 import { Mascot } from '@/ui/mascot/Mascot';
 import { recommendTemplates } from '@/ui/onboarding/recommend';
+import { BodyFields } from '@/ui/settings/BodyFields';
 import { TemplateCard } from '@/ui/programs/cards';
 import { useTemplateInfos } from '@/ui/programs/useTemplates';
 import { useTheme } from '@/ui/theme/ThemeProvider';
@@ -24,7 +25,7 @@ const LEVELS: Difficulty[] = ['beginner', 'intermediate', 'advanced'];
 const PLACES = ['gym', 'home', 'none', 'outdoor'] as const;
 const STYLES = ['free_weights', 'machines', 'bodyweight', 'short_sessions'] as const;
 const MINUTES = [20, 30, 45, 60, 75, 90];
-const STEPS = ['goal', 'experience', 'equipment', 'days', 'time', 'preferences', 'recommended'] as const;
+const STEPS = ['goal', 'experience', 'body', 'equipment', 'days', 'time', 'preferences', 'recommended'] as const;
 type Step = (typeof STEPS)[number];
 type Place = (typeof PLACES)[number];
 
@@ -118,6 +119,7 @@ export default function OnboardingScreen() {
                 <Option key={l} label={t(`programs.level.${l}`)} hint={t(`onboarding.experienceHints.${l}`)} selected={prefs.experience === l} onPress={() => set({ experience: l })} testID={`ob-level-${l}`} />
               ))
             : null}
+          {current === 'body' ? <BodyFields prefs={prefs} set={set} /> : null}
           {current === 'equipment'
             ? PLACES.map((p) => <Option key={p} label={t(`onboarding.equipmentOptions.${p}`)} selected={place === p} onPress={() => void choosePlace(p)} testID={`ob-place-${p}`} />)
             : null}

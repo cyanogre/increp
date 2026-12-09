@@ -5,11 +5,13 @@ import { HeartPulse } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { previousEquivalentSession } from '@/data/repos/sessions';
 import { recommendationBase, type StoredRecommendation } from '@/data/repos/recommendations';
+import { metCorrection, sessionKcal } from '@/domain/body';
 import { CELEBRATED_RECORDS } from '@/domain/records';
 import type { RecommendationStatus, SessionExercise, SetConfiguration, WorkoutSession } from '@/domain/types';
 import { activeElapsedMs, sessionProgress, sessionTotalReps, sessionVolume } from '@/domain/workout';
 import { resolveRecommendationById, saveSessionRpe } from '@/state/actions';
 import { useApp } from '@/state/app';
+import { useLibrary } from '@/state/library';
 import { useSummary } from '@/state/summary';
 import { Button } from '@/ui/components/Button';
 import { EmptyState, Tag, toast } from '@/ui/components/Feedback';
@@ -50,6 +52,8 @@ function Summary({ session, recommendations, records }: { session: WorkoutSessio
   const f = useFormat();
   const { palette } = useTheme();
   const progressionEnabled = useApp((s) => s.prefs.progressionEnabled);
+  const prefs = useApp((s) => s.prefs);
+  const byId = useLibrary((s) => s.byId);
   const [rpe, setRpe] = useState<number | null>(session.sessionRpe);
   const [statuses, setStatuses] = useState<Record<string, RecommendationStatus>>({});
 
@@ -57,6 +61,15 @@ function Summary({ session, recommendations, records }: { session: WorkoutSessio
   const volume = sessionVolume(session);
   const reps = sessionTotalReps(session);
   const seconds = Math.round(activeElapsedMs(session, session.endedAt ?? session.updatedAt) / 1000);
+  const body = { sex: prefs.sex, heightCm: prefs.heightCm, weightKg: prefs.bodyWeightKg, birthYear: prefs.birthYear };
+  const kcal = sessionKcal(
+    {
+      exercises: session.exercises.map((e) => ({ met: byId.get(e.exerciseId)?.met ?? null, doneSets: e.sets.filter((x) => x.status === 'done' || x.status === 'partial').length })),
+      activeSeconds: seconds,
+    },
+    body,
+  );
+  const kcalCorrected = metCorrection(body) !== 1;
   const nameOf = (exerciseId: string) => session.exercises.find((e) => e.exerciseId === exerciseId)?.exerciseName ?? exerciseId;
   const painCount = session.exercises.reduce((n, e) => n + e.sets.filter((s) => s.pain).length, 0);
 
@@ -110,8 +123,12 @@ function Summary({ session, recommendations, records }: { session: WorkoutSessio
           <StatTile label={t('summary.sets')} value={`${progress.doneSets + progress.partialSets}/${progress.totalSets}`} />
           <StatTile label={t('summary.reps')} value={f.num(reps, 0)} />
           <StatTile label={t('summary.volume')} value={volume > 0 ? f.volume(volume) : '—'} />
+          <StatTile label={t('body.kcal')} value={kcal != null ? t('body.kcalValue', { value: f.num(Math.round(kcal), 0) }) : '—'} testID="summary-kcal" />
         </StatGrid>
       </View>
+      <Txt variant="micro" color="textSecondary" style={{ marginTop: space.sm }}>
+        {kcal != null ? t('body.kcalNote', { corrected: kcalCorrected ? t('body.kcalCorrected') : '' }) : t('body.kcalMissing')}
+      </Txt>
       {progress.skippedSets > 0 ? (
         <Txt variant="small" color="textSecondary" style={{ marginTop: space.sm }}>
           {t('summary.skippedNote', { count: progress.skippedSets })}

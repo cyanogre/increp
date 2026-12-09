@@ -163,7 +163,7 @@ Detalles técnicos:
   porque la licencia prohíbe redistribuir el dataset. Se generan en local con
   `npm run catalog:sync` y se empaquetan en la app.
 - wger (AGPL) solo se ha estudiado. ExerciseDB no se usa.
-- Tipografía Nunito (SIL OFL 1.1) e iconos Lucide (ISC).
+- Tipografía Lexend (SIL OFL 1.1) e iconos Lucide (ISC).
 - La mascota es un diseño del propietario del proyecto, redibujado en SVG
   original.
 

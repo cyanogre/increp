@@ -12,8 +12,8 @@ export interface LicenseEntry {
 
 export const LICENSES: LicenseEntry[] = [
   { name: 'RepDB', license: 'RepDB Free Tier', url: 'https://repdb.co', note: 'Exercise data by RepDB (repdb.co)' },
-  { name: 'Nunito', license: 'SIL Open Font License 1.1', url: 'https://github.com/googlefonts/nunito' },
-  { name: '@expo-google-fonts/nunito', license: 'MIT', url: 'https://github.com/expo/google-fonts' },
+  { name: 'Lexend', license: 'SIL Open Font License 1.1', url: 'https://github.com/googlefonts/lexend' },
+  { name: '@expo-google-fonts/lexend', license: 'MIT', url: 'https://github.com/expo/google-fonts' },
   { name: 'Expo SDK (expo, expo-*)', license: 'MIT', url: 'https://github.com/expo/expo' },
   { name: 'React, React DOM', license: 'MIT', url: 'https://github.com/facebook/react' },
   { name: 'React Native', license: 'MIT', url: 'https://github.com/facebook/react-native' },

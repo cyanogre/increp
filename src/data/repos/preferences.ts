@@ -3,6 +3,7 @@
  * settings never need a schema migration. Unknown or invalid values fall back
  * to defaults.
  */
+import type { Sex } from '@/domain/body';
 import type { Difficulty, ProgramGoal } from '@/domain/types';
 import type { WeightUnit } from '@/domain/units';
 import type { Db } from '../db';
@@ -43,6 +44,12 @@ export interface Preferences {
   homeSections: HomeSection[];
   visibleMetrics: MetricKey[];
   onboardingDone: boolean;
+  /** Body profile: optional, stays on the device, used for estimates only. */
+  sex: Sex | null;
+  heightCm: number | null;
+  /** Body weight, always in kg. */
+  bodyWeightKg: number | null;
+  birthYear: number | null;
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
@@ -72,6 +79,10 @@ export const DEFAULT_PREFERENCES: Preferences = {
   homeSections: ['next', 'program', 'recommendations', 'upcoming', 'last', 'summary', 'free'],
   visibleMetrics: ['sessions', 'sets', 'volume', 'duration'],
   onboardingDone: false,
+  sex: null,
+  heightCm: null,
+  bodyWeightKg: null,
+  birthYear: null,
 };
 
 type Validator = (v: unknown) => boolean;
@@ -108,6 +119,10 @@ const VALIDATORS: Record<keyof Preferences, Validator> = {
   homeSections: arrayOf((v) => (ALL_HOME_SECTIONS as unknown[]).includes(v)),
   visibleMetrics: arrayOf((v) => (ALL_METRICS as unknown[]).includes(v)),
   onboardingDone: boolean,
+  sex: nullOr(oneOf('male', 'female')),
+  heightCm: nullOr(num(100, 250)),
+  bodyWeightKg: nullOr(num(25, 350)),
+  birthYear: nullOr(num(1900, 2100)),
 };
 
 export function validatePreference<K extends keyof Preferences>(key: K, value: unknown): value is Preferences[K] {

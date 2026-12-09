@@ -41,8 +41,8 @@ Fuentes estudiadas y **no** incluidas:
 
 | Recurso | Licencia | Fuente |
 | --- | --- | --- |
-| Nunito (familia tipográfica) | SIL Open Font License 1.1 | <https://github.com/googlefonts/nunito> |
-| @expo-google-fonts/nunito 0.4.2 (paquete que la distribuye) | MIT (código) y OFL-1.1 (fuentes) | <https://github.com/expo/google-fonts> |
+| Lexend (familia tipográfica) | SIL Open Font License 1.1 | <https://github.com/googlefonts/lexend> |
+| @expo-google-fonts/lexend 0.4.1 (paquete que la distribuye) | MIT (código) y OFL-1.1 (fuentes) | <https://github.com/expo/google-fonts> |
 
 La OFL permite incrustar y distribuir la fuente con software comercial. La
 fuente no se vende por separado.

@@ -117,22 +117,22 @@ export const lightPalette: Palette = {
   chartMark: '#C24D25',
 };
 
-/** Nunito (SIL OFL 1.1): rounded terminals, legible at small sizes. */
+/** Lexend (SIL OFL 1.1): designed for reading speed; clear numbers at a glance mid-set. */
 export const fonts = {
-  display: 'Nunito_900Black',
-  displaySemi: 'Nunito_800ExtraBold',
-  displayMedium: 'Nunito_700Bold',
-  body: 'Nunito_500Medium',
-  bodyMedium: 'Nunito_600SemiBold',
-  bodySemi: 'Nunito_700Bold',
-  bodyBold: 'Nunito_800ExtraBold',
+  display: 'Lexend_800ExtraBold',
+  displaySemi: 'Lexend_700Bold',
+  displayMedium: 'Lexend_600SemiBold',
+  body: 'Lexend_400Regular',
+  bodyMedium: 'Lexend_500Medium',
+  bodySemi: 'Lexend_600SemiBold',
+  bodyBold: 'Lexend_700Bold',
 } as const;
 
 /** Type scale (before the user's text-size preference is applied). */
 export const type = {
-  hero: { fontFamily: fonts.display, fontSize: 60, lineHeight: 66, letterSpacing: -1 },
-  display: { fontFamily: fonts.display, fontSize: 30, lineHeight: 38, letterSpacing: -0.3 },
-  title: { fontFamily: fonts.displaySemi, fontSize: 24, lineHeight: 30, letterSpacing: -0.2 },
+  hero: { fontFamily: fonts.display, fontSize: 54, lineHeight: 60, letterSpacing: -1.5 },
+  display: { fontFamily: fonts.display, fontSize: 28, lineHeight: 36, letterSpacing: -0.6 },
+  title: { fontFamily: fonts.displaySemi, fontSize: 22, lineHeight: 30, letterSpacing: -0.4 },
   heading: { fontFamily: fonts.displaySemi, fontSize: 18, lineHeight: 24, letterSpacing: 0 },
   label: { fontFamily: fonts.displayMedium, fontSize: 13, lineHeight: 18, letterSpacing: 0.2 },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },

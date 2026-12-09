@@ -56,7 +56,7 @@ Consulta antes de trabajar:
   - Papel *kinari* y tinta *sumi*.
   - Acento caqui (`palette.accent`); para texto de acento, `palette.accentText`.
   - Índigo para información, matcha para éxito y carmesí para peligro.
-  - Tipografía Nunito: usa las variantes de `Txt`, no `fontFamily` a mano.
+  - Tipografía Lexend: usa las variantes de `Txt`, no `fontFamily` a mano.
   - Botones en píldora.
 - **Tema:** claro y oscuro, siempre los dos. Comprueba el contraste AA del
   texto nuevo en ambos.

@@ -20,7 +20,7 @@ todavía en un dispositivo iOS/Android físico ni en un build nativo.
 
 Comprobaciones de la última iteración (ejecutadas, no supuestas):
 
-- `npx vitest run` → 18 archivos, 168 tests, todos en verde.
+- `npx vitest run` → 19 archivos, 174 tests, todos en verde.
 - `npx tsc --noEmit` → sin errores.
 - `npx expo lint` → sin errores ni avisos.
 - Recorridos web sin errores de consola:
@@ -28,6 +28,24 @@ Comprobaciones de la última iteración (ejecutadas, no supuestas):
   - ciclo de datos: registrar una sesión, crear la copia, exportar CSV y
     JSON, borrar todo, restaurar la copia y comprobar que vuelven el programa,
     la siguiente sesión y el ajuste sugerido.
+
+## Perfil corporal y tipografía (detalle)
+
+Implementado y probado en web:
+
+- **Perfil corporal opcional:** sexo, altura, peso y año de nacimiento, en la
+  bienvenida (paso 3) y en Ajustes → Sobre ti. Se guarda solo en el
+  dispositivo y se incluye en las copias.
+- **Calorías por sesión** en el resumen:
+  - MET de cada ejercicio de RepDB, ponderado por series hechas;
+  - con sexo, edad, altura y peso se usa el MET corregido (Mifflin-St Jeor),
+    y si falta algún dato, el MET estándar;
+  - se muestra siempre como estimación.
+- **IMC** solo como referencia, con la advertencia de que no distingue músculo
+  de grasa.
+- Lógica en `src/domain/body.ts`, con tests.
+- **Tipografía Lexend** (SIL OFL 1.1) en lugar de Nunito: más legible para
+  números a simple vista durante la serie.
 
 ## Fase 6 · Acabado (detalle)
 
@@ -149,7 +167,7 @@ Convenciones visibles en la app: una serie cuenta 1 para músculos principales y
   distinto del acento. Tema claro y oscuro; contraste AA comprobado con script
   para todos los pares de texto. Rampa del mapa de calor validada con el
   validador de dataviz (monótona, un solo tono, extremo claro ≥ 2:1).
-- Tipografía Nunito (SIL OFL 1.1), redondeada, sin mayúsculas forzadas.
+- Tipografía (hoy Lexend, SIL OFL 1.1), sin mayúsculas forzadas.
   Esquinas más suaves, botones en píldora, marca de color en los títulos de
   sección. Se retiran Barlow Condensed e Inter.
 - Mascota: el perrito del autor redibujado en SVG original

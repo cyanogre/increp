@@ -35,6 +35,7 @@ import { Screen, Section, Surface } from '@/ui/components/Layout';
 import { Txt } from '@/ui/components/Text';
 import { useFormat } from '@/ui/format';
 import { Mascot } from '@/ui/mascot/Mascot';
+import { BodyFields } from '@/ui/settings/BodyFields';
 import { ProfileSheet } from '@/ui/settings/ProfileSheet';
 import { useTheme } from '@/ui/theme/ThemeProvider';
 import { space } from '@/ui/theme/tokens';
@@ -65,6 +66,11 @@ export default function SettingsScreen() {
   return (
     <Screen title={t('settings.title')} large testID="settings">
       <TrainingProfile prefs={prefs} set={set} />
+      <Section title={t('body.title')}>
+        <Surface>
+          <BodyFields prefs={prefs} set={set} />
+        </Surface>
+      </Section>
       <TrainingDefaults prefs={prefs} set={set} />
       <EquipmentProfiles />
       <Personalization prefs={prefs} set={set} />
