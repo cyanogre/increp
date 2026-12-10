@@ -13,6 +13,7 @@ import {
   Plus,
   RotateCcw,
   ScrollText,
+  ShieldCheck,
   Smartphone,
   Trash2,
   Upload,
@@ -514,6 +515,7 @@ function About() {
         <Credit title={t('settings.credits.art')} body={t('settings.credits.artBody')} />
       </Surface>
       <Surface padded={false} style={styles.list}>
+        <ListRow icon={ShieldCheck} title={t('privacy.title')} chevron onPress={() => router.push('/privacy')} testID="settings-privacy" />
         <ListRow icon={ScrollText} title={t('settings.credits.viewAll')} chevron onPress={() => router.push('/licenses')} testID="settings-licenses" />
         <ListRow icon={RotateCcw} title={t('settings.onboardingAgain')} chevron onPress={again} divider={false} />
       </Surface>

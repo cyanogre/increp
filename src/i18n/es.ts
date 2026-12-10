@@ -917,6 +917,11 @@ const es = {
     energyMissing: 'Completa sexo, altura, peso y año de nacimiento para ver tu gasto diario estimado.',
     weekKcal: 'Calorías de entreno',
   },
+  privacy: {
+    title: 'Política de privacidad',
+    updated: 'Actualizada el {{date}}',
+    contact: 'Contacto',
+  },
   rpg: {
     title: 'Tu camino',
     subtitle: 'Tú contra ti: cada serie te lleva más lejos',

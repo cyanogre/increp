@@ -47,3 +47,6 @@ yarn-error.*
 /assets/catalog/
 /src/catalog/generated/
 /.cache/
+
+# Store screenshots show RepDB images: never commit them (RepDB licence)
+/store/screenshots/

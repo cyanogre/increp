@@ -292,15 +292,30 @@ Convenciones visibles en la app: una serie cuenta 1 para músculos principales y
 
 ## Pendiente conocido
 
-Bloqueantes antes de publicar en tiendas:
+Bloqueantes antes de publicar en tiendas (guía completa en `store/README.md`):
 
-- Builds nativos (EAS; falta `eas.json` y el proyecto de EAS, que requieren
-  la cuenta del propietario) y prueba en dispositivos reales: háptica, sonido,
+- Rellenar `PUBLISHER` en `src/content/legal/privacy.ts`, regenerar
+  `store/privacy-policy/index.html` (`npm run store:privacy`) y publicarla en
+  una URL pública (solo el propietario).
+- Prueba en dispositivos reales del AAB/APK de EAS: háptica, sonido,
   notificaciones, compartir y abrir archivos, teclado y áreas seguras.
-- Fichas de tienda: política de privacidad publicada (el contenido ya está en
-  la app), capturas y textos.
+- Prueba cerrada de Play (12 testers, 14 días) si la cuenta es personal.
 - Revisión legal final de la licencia de RepDB por el propietario antes de
-  publicar.
+  publicar, incluidas las capturas de la ficha.
+
+Preparado para la publicación (verificado):
+
+- Política de privacidad en la app (Ajustes → Política de privacidad, ruta
+  `/privacy`) y en HTML estático, desde una sola fuente es/en. Verificada en
+  web en claro y oscuro, sin errores de consola.
+- `store/`: textos de ficha es/en dentro de los límites de Play, respuestas de
+  Seguridad de los datos y del resto de Contenido de la app (incluida la
+  declaración de apps de salud), icono 512 y gráfico destacado 1024×500
+  (`npm run store:graphics`), y capturas 1080×1920 con
+  `scripts/store/screenshots.cjs` (ignoradas por git: muestran RepDB).
+- `app.json` bloquea permisos que la app no usa (micrófono, servicio en primer
+  plano, superposición, almacenamiento) y la versión pasa a 1.0.0.
+- EAS: `eas.json` con perfiles `preview` (APK) y `production` (AAB).
 
 Mejoras abiertas:
 

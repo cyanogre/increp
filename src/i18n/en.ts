@@ -919,6 +919,11 @@ const en: Resources = {
     energyMissing: 'Fill in sex, height, weight and birth year to see your estimated daily energy.',
     weekKcal: 'Training calories',
   },
+  privacy: {
+    title: 'Privacy policy',
+    updated: 'Updated on {{date}}',
+    contact: 'Contact',
+  },
   rpg: {
     title: 'Your path',
     subtitle: 'You vs. you: every set goes further',
