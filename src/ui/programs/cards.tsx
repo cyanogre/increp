@@ -41,7 +41,7 @@ export function TemplateCard({ info, onPress }: { info: TemplateInfo; onPress: (
       style={({ pressed }) => [styles.card, { backgroundColor: pressed ? palette.surfacePressed : palette.surface, borderColor: palette.line }]}
       testID={`template-${tpl.id}`}
     >
-      <Image source={coverFor(tpl.tags)} style={styles.cover} contentFit="cover" autoplay={!reduceMotion} cachePolicy="memory-disk" accessible={false} />
+      <Image source={coverFor(tpl.tags)} style={styles.cover} contentFit="cover" contentPosition="top" autoplay={!reduceMotion} cachePolicy="memory-disk" accessible={false} />
       <View style={styles.cardHead}>
         <View style={{ flex: 1, gap: 2 }}>
           <Txt variant="label" color="accentText">
@@ -120,7 +120,7 @@ export function ProgramCard({ program, onPress }: { program: Program; onPress: (
 
 const styles = StyleSheet.create({
   card: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.lg, gap: space.sm, overflow: 'hidden' },
-  cover: { height: 120, marginTop: -space.lg, marginHorizontal: -space.lg, marginBottom: space.xs },
+  cover: { height: 150, marginTop: -space.lg, marginHorizontal: -space.lg, marginBottom: space.xs },
   cardHead: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
-  meta: { flexDirection: 'row', gap: space.lg, flexWrap: 'wrap' },
+  meta: { flexDirection: 'row', columnGap: space.lg, rowGap: space.xs, flexWrap: 'wrap' },
 });
