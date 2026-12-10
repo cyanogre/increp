@@ -3,6 +3,7 @@
  * "using" a template creates an independent user program in the database,
  * so later template versions never alter what the user already has.
  */
+import { normalizeCircuits } from '@/domain/circuit';
 import { newId } from '@/domain/ids';
 import { sanitizeSetConfiguration } from '@/domain/ladder';
 import type { Locale, ProgramDay } from '@/domain/types';
@@ -10,6 +11,7 @@ import type { ProgramInput } from '@/data/repos/programs';
 import { baseTotal, casaMancuernas, express30, resistencia, sinMaterial } from './general';
 import { hibrido5, mancuernasTorsoPierna, ppl3, torsoPierna } from './hypertrophy';
 import { calistenia, fuerzaBase } from './strength';
+import { enganchadaCasa, escaleraEnganchada } from './circuits';
 import { quemaCasa, quemaLibre } from './fatloss';
 import type { Localized, ProgramTemplate } from './types';
 
@@ -29,6 +31,8 @@ export const OFFICIAL_TEMPLATES: readonly ProgramTemplate[] = [
   hibrido5,
   quemaLibre,
   quemaCasa,
+  escaleraEnganchada,
+  enganchadaCasa,
 ];
 
 export const catalogIdForSlug = (slug: string) => `repdb:${slug}`;
@@ -66,8 +70,9 @@ export function templateDays(
         position: ei,
         notes: e.notes ? tr(e.notes, lang) : '',
         config: sanitizeSetConfiguration(e.config),
+        circuit: e.circuit ?? null,
       }));
-    return { id: newId(), position: di, name: tr(d.name, lang), notes: '', exercises };
+    return { id: newId(), position: di, name: tr(d.name, lang), notes: '', exercises: normalizeCircuits(exercises) };
   });
   return { days, missing: [...new Set(missing)] };
 }

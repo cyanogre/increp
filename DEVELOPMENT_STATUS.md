@@ -20,7 +20,7 @@ todavía en un dispositivo iOS/Android físico ni en un build nativo.
 
 Comprobaciones de la última iteración (ejecutadas, no supuestas):
 
-- `npx vitest run` → 19 archivos, 185 tests, todos en verde.
+- `npx vitest run` → 20 archivos, 192 tests, todos en verde.
 - `npx tsc --noEmit` → sin errores.
 - `npx expo lint` → sin errores ni avisos.
 - Recorridos web sin errores de consola:
@@ -46,6 +46,35 @@ Implementado y probado en web:
 - Lógica en `src/domain/body.ts`, con tests.
 - **Tipografía Lexend** (SIL OFL 1.1) en lugar de Nunito: más legible para
   números a simple vista durante la serie.
+
+## Escaleras en circuito y fondo de las imágenes (detalle)
+
+Implementado, con tests, y recorrido en web en claro y en oscuro:
+
+- **Circuitos ("escaleras enganchadas"):** varios ejercicios seguidos pueden
+  compartir circuito. Se entrenan por rondas: 3 dominadas, 15 s, 3 flexiones,
+  15 s, 3 curls, 2 min, y vuelta a empezar con 4.
+  - Cada ejercicio conserva su escalera; el circuito solo cambia el orden y los
+    descansos. El descanso de cada ejercicio es la transición y el del último
+    marca el descanso entre rondas (si un ejercicio acaba antes, al cerrar la
+    ronda se usa igualmente el descanso de ronda).
+  - Lógica pura en `src/domain/circuit.ts` y en `completeSet` de
+    `src/domain/workout.ts` (`nextInCircuit`, `circuitRound`).
+  - Migración 2 (`circuit_ladders`): columna `circuit` en `program_exercises` y
+    `session_exercises`. Las copias antiguas siguen siendo legibles (columna
+    nula = sin circuito). Exportar/importar programas conserva los circuitos.
+  - Constructor: "Enganchar con el siguiente" / "Separar del siguiente" entre
+    ejercicios. Mover un ejercicio lo saca de su circuito.
+  - Entrenamiento: insignia "Ronda X de N · ejercicio Y de Z"; el descanso
+    indica el siguiente ejercicio del circuito. Vista del día: grupo con
+    rondas y descansos.
+  - Plantillas oficiales nuevas: **Escalera Enganchada** (barra y mancuernas,
+    3 días) y **Enganchada en Casa** (sin material, 2 días).
+- **Fondo de las imágenes de RepDB:** el fondo azul se elimina al sincronizar
+  el catálogo (`scripts/catalog/background.mjs`, determinista, permitido por
+  el término 4 de la licencia). Las ilustraciones se ven sobre papel *washi*
+  (`palette.mediaFrame`). La animación inicio/final hace un fundido cruzado
+  para que no se transparenten las dos poses.
 
 ## Ilustraciones, movimiento y objetivo de pérdida de grasa (detalle)
 

@@ -3,6 +3,7 @@
  * (src/content/programs); using, duplicating or editing one always creates a
  * user copy here, so the original template is never altered.
  */
+import { normalizeCircuits } from '@/domain/circuit';
 import { newId } from '@/domain/ids';
 import { sanitizeSetConfiguration } from '@/domain/ladder';
 import type {
@@ -54,6 +55,7 @@ interface PeRow {
   target_rpe: number | null;
   warmups: string;
   overrides: string;
+  circuit: string | null;
 }
 
 export function rowToConfig(r: PeRow): SetConfiguration {
@@ -135,6 +137,7 @@ export async function loadPrograms(db: Db, opts: { ids?: string[]; statuses?: Pr
         position: pe.position,
         notes: pe.notes,
         config: rowToConfig(pe),
+        circuit: pe.circuit ?? null,
       });
     }
   }
@@ -156,12 +159,12 @@ async function writeDays(db: Db, programId: string, days: ProgramDay[]): Promise
       d.name.trim() || `#${di + 1}`,
       d.notes ?? '',
     ]);
-    for (const [ei, pe] of d.exercises.entries()) {
+    for (const [ei, pe] of normalizeCircuits(d.exercises).entries()) {
       const c = sanitizeSetConfiguration(pe.config);
       await db.run(
         `INSERT INTO program_exercises (id, day_id, exercise_id, position, notes, tracking, start_reps, rep_increment,
-           set_count, start_load, load_increment, rest_seconds, target_rir, target_rpe, warmups, overrides)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           set_count, start_load, load_increment, rest_seconds, target_rir, target_rpe, warmups, overrides, circuit)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           pe.id || newId(),
           dayId,
@@ -179,6 +182,7 @@ async function writeDays(db: Db, programId: string, days: ProgramDay[]): Promise
           c.targetRpe,
           JSON.stringify(c.warmups),
           JSON.stringify(c.overrides),
+          pe.circuit ?? null,
         ],
       );
     }
@@ -289,6 +293,7 @@ export function cloneDays(days: ProgramDay[]): ProgramDay[] {
       position: ei,
       notes: pe.notes,
       config: sanitizeSetConfiguration(JSON.parse(JSON.stringify(pe.config))),
+      circuit: pe.circuit ?? null,
     })),
   }));
 }
@@ -453,7 +458,7 @@ export interface ProgramFile {
     weekPlan: WeekModifier[];
     notes: string;
     templateId: string | null;
-    days: { name: string; notes: string; exercises: { exerciseId: string; notes: string; config: SetConfiguration }[] }[];
+    days: { name: string; notes: string; exercises: { exerciseId: string; notes: string; config: SetConfiguration; circuit?: string | null }[] }[];
   };
 }
 
@@ -474,7 +479,7 @@ export function programToFile(p: Program, now = Date.now()): ProgramFile {
       days: p.days.map((d) => ({
         name: d.name,
         notes: d.notes,
-        exercises: d.exercises.map((e) => ({ exerciseId: e.exerciseId, notes: e.notes, config: e.config })),
+        exercises: d.exercises.map((e) => ({ exerciseId: e.exerciseId, notes: e.notes, config: e.config, circuit: e.circuit ?? null })),
       })),
     },
   };
@@ -515,6 +520,7 @@ export async function importProgramFile(db: Db, raw: unknown, now = Date.now()):
         position: ei,
         notes: typeof e.notes === 'string' ? e.notes.slice(0, 2000) : '',
         config: sanitizeSetConfiguration(e.config),
+        circuit: typeof e.circuit === 'string' ? e.circuit.slice(0, 16) : null,
       })),
   }));
   const id = await saveProgram(

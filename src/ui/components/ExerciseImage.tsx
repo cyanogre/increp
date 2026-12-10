@@ -70,10 +70,8 @@ export function ExerciseImage({
         style,
       ]}
     >
-      {src ? (
-        <Image source={src} style={styles.fill} contentFit="contain" transition={120} cachePolicy="memory-disk" />
-      ) : null}
-      {motion ? <PeakFrame source={imageSource(exercise?.images, 'peak')!} /> : null}
+      {src && motion ? <MotionFrames start={src} peak={imageSource(exercise?.images, 'peak')!} /> : null}
+      {src && !motion ? <Image source={src} style={styles.fill} contentFit="contain" transition={120} cachePolicy="memory-disk" /> : null}
       {src ? null : (
         <Dumbbell size={Math.min(typeof h === 'number' ? h : 56, 56) * 0.42} color={palette.textTertiary} strokeWidth={1.5} />
       )}
@@ -81,22 +79,32 @@ export function ExerciseImage({
   );
 }
 
-/** The peak frame on top of the start frame, fading in and out in a loop. */
-function PeakFrame({ source }: { source: number | { uri: string } }) {
-  const opacity = useSharedValue(0);
+/**
+ * Start and peak frames cross-fading in a loop. The illustrations have a
+ * transparent backdrop, so the start frame fades out while the peak fades in
+ * (otherwise both poses would show at once).
+ */
+function MotionFrames({ start, peak }: { start: number | { uri: string }; peak: number | { uri: string } }) {
+  const p = useSharedValue(0);
   useEffect(() => {
     const ease = Easing.inOut(Easing.cubic);
-    opacity.value = withRepeat(
+    p.value = withRepeat(
       withSequence(withDelay(HOLD_MS, withTiming(1, { duration: MOVE_MS, easing: ease })), withDelay(HOLD_MS, withTiming(0, { duration: MOVE_MS, easing: ease }))),
       -1,
     );
-    return () => cancelAnimation(opacity);
-  }, [opacity]);
-  const style = useAnimatedStyle(() => ({ opacity: opacity.value }));
+    return () => cancelAnimation(p);
+  }, [p]);
+  const startStyle = useAnimatedStyle(() => ({ opacity: 1 - p.value }));
+  const peakStyle = useAnimatedStyle(() => ({ opacity: p.value }));
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, style]} pointerEvents="none">
-      <Image source={source} style={styles.fill} contentFit="contain" cachePolicy="memory-disk" />
-    </Animated.View>
+    <>
+      <Animated.View style={[StyleSheet.absoluteFill, startStyle]} pointerEvents="none">
+        <Image source={start} style={styles.fill} contentFit="contain" cachePolicy="memory-disk" />
+      </Animated.View>
+      <Animated.View style={[StyleSheet.absoluteFill, peakStyle]} pointerEvents="none">
+        <Image source={peak} style={styles.fill} contentFit="contain" cachePolicy="memory-disk" />
+      </Animated.View>
+    </>
   );
 }
 

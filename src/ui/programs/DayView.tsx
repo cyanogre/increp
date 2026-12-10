@@ -49,13 +49,27 @@ export function DayView({ day, index, current, footer, right }: { day: ProgramDa
           {t('builder.emptyDay')}
         </Txt>
       ) : null}
-      {day.exercises.map((pe) => {
+      {day.exercises.map((pe, i) => {
         const ex = byId.get(pe.exerciseId);
+        const firstOfCircuit = !!pe.circuit && day.exercises[i - 1]?.circuit !== pe.circuit;
+        const lastOfCircuit = !!pe.circuit && day.exercises[i + 1]?.circuit !== pe.circuit;
+        const members = pe.circuit ? day.exercises.filter((e) => e.circuit === pe.circuit) : [];
         return (
+          <View key={pe.id}>
+            {firstOfCircuit ? (
+              <Txt variant="micro" color="info" style={styles.circuitLabel}>
+                ↻ {t('circuit.label')} · {t('circuit.rounds', { count: Math.max(...members.map((e) => e.config.setCount)) })} · {t('circuit.restSummary', { short: f.clock(members[0].config.restSeconds), long: f.clock(members[members.length - 1].config.restSeconds) })}
+              </Txt>
+            ) : null}
           <Pressable
-            key={pe.id}
             onPress={() => ex && router.push({ pathname: '/exercise/[id]', params: { id: ex.id } })}
-            style={({ pressed }) => [styles.exercise, { borderTopColor: palette.line }, pressed && { backgroundColor: palette.surfacePressed }]}
+            style={({ pressed }) => [
+              styles.exercise,
+              { borderTopColor: palette.line },
+              pe.circuit ? { borderLeftWidth: 3, borderLeftColor: palette.info, paddingLeft: space.sm } : null,
+              pe.circuit && !firstOfCircuit ? { borderTopWidth: 0 } : null,
+              pressed && { backgroundColor: palette.surfacePressed },
+            ]}
             accessibilityRole="button"
           >
             <ExerciseImage exercise={ex} size={44} />
@@ -73,6 +87,8 @@ export function DayView({ day, index, current, footer, right }: { day: ProgramDa
               ) : null}
             </View>
           </Pressable>
+            {lastOfCircuit ? <View style={{ height: space.xs }} /> : null}
+          </View>
         );
       })}
       {footer ? <View style={{ marginTop: space.md }}>{footer}</View> : null}
@@ -135,6 +151,7 @@ export function weekModifierText(t: TFunction, w: WeekModifier): string {
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', gap: space.sm, alignItems: 'flex-start', marginBottom: space.sm },
   exercise: { flexDirection: 'row', gap: space.md, alignItems: 'center', paddingVertical: space.sm, borderTopWidth: StyleSheet.hairlineWidth },
+  circuitLabel: { paddingTop: space.sm, borderTopWidth: 0 },
   strip: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   week: { minWidth: 30, height: 30, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5 },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md, marginTop: space.sm },

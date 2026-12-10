@@ -37,6 +37,8 @@ export interface PlanItem {
    * used last time for the same work-set index). Purely a convenience.
    */
   prefillLoads?: (number | null)[];
+  /** Circuit key shared with neighbouring items (see domain/circuit.ts). */
+  circuit?: string | null;
 }
 
 export interface CreateSessionInput {
@@ -71,6 +73,7 @@ export function buildSessionExercise(item: PlanItem, ctx: WorkoutContext): Sessi
     programExerciseId: item.programExerciseId,
     config: item.config,
     substitutedFrom: null,
+    circuit: item.circuit ?? null,
     status: 'pending',
     notes: '',
     sets: planned.map((p) =>
@@ -243,10 +246,18 @@ export function reduceWorkout(state: WorkoutSession, action: WorkoutAction, ctx:
         }
         return { ...e, sets };
       });
-      // Stay on this exercise while it has pending sets, otherwise advance.
-      const stillPending = next.exercises[loc.ei].sets.some((s) => s.status === 'pending');
-      next = stillPending ? normalize(next, loc.ei) : normalize({ ...next, currentExerciseIndex: loc.ei });
-      const rest = set.planned.restSeconds;
+      // In a circuit, a work set hands over to the next exercise of the round;
+      // otherwise stay on this exercise while it has pending sets.
+      const hop = set.kind === 'work' ? nextInCircuit(next, loc.ei) : null;
+      let rest = set.planned.restSeconds;
+      if (hop) {
+        next = normalize(next, hop.index);
+        // Closing a round: rest at least as long as the round rest.
+        if (hop.wrapped) rest = Math.max(rest, roundRestSeconds(next, loc.ei));
+      } else {
+        const stillPending = next.exercises[loc.ei].sets.some((s) => s.status === 'pending');
+        next = stillPending ? normalize(next, loc.ei) : normalize({ ...next, currentExerciseIndex: loc.ei });
+      }
       next = {
         ...next,
         rest:
@@ -535,6 +546,62 @@ export function reduceWorkout(state: WorkoutSession, action: WorkoutAction, ctx:
 // ---------------------------------------------------------------------------
 // Selectors
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// Circuits
+// ---------------------------------------------------------------------------
+
+/** Indices of the exercises that share a circuit with exercise `ei` (in order). */
+export function circuitMembers(state: Pick<WorkoutSession, 'exercises'>, ei: number): number[] {
+  const key = state.exercises[ei]?.circuit;
+  if (!key) return [];
+  const out: number[] = [];
+  state.exercises.forEach((e, i) => {
+    if (e.circuit === key) out.push(i);
+  });
+  return out.length >= 2 ? out : [];
+}
+
+/**
+ * Next exercise of the circuit with pending sets after exercise `ei`, going
+ * round in order. `wrapped` is true when that closes a round (back to an
+ * earlier exercise, or to the same one). Null outside a circuit or when the
+ * circuit has nothing left.
+ */
+export function nextInCircuit(
+  state: Pick<WorkoutSession, 'exercises'>,
+  ei: number,
+): { index: number; wrapped: boolean } | null {
+  const members = circuitMembers(state, ei);
+  if (members.length === 0) return null;
+  const pos = members.indexOf(ei);
+  const pending = (i: number) => state.exercises[i].sets.some((s) => s.status === 'pending');
+  for (let k = 1; k <= members.length; k++) {
+    const j = members[(pos + k) % members.length];
+    if (pending(j)) return { index: j, wrapped: pos + k >= members.length };
+  }
+  return null;
+}
+
+/** Rest between rounds: the rest configured on the circuit's last exercise. */
+export function roundRestSeconds(state: Pick<WorkoutSession, 'exercises'>, ei: number): number {
+  const members = circuitMembers(state, ei);
+  const last = state.exercises[members[members.length - 1] ?? ei];
+  return last?.config.restSeconds ?? 0;
+}
+
+/** Round number (1-based) and total rounds for the circuit of exercise `ei`. */
+export function circuitRound(
+  state: Pick<WorkoutSession, 'exercises'>,
+  ei: number,
+): { round: number; rounds: number; size: number; position: number } | null {
+  const members = circuitMembers(state, ei);
+  if (members.length === 0) return null;
+  const work = (i: number) => state.exercises[i].sets.filter((s) => s.kind === 'work');
+  const rounds = Math.max(...members.map((i) => work(i).length));
+  const doneHere = work(ei).filter((s) => s.status !== 'pending').length;
+  return { round: Math.min(rounds, doneHere + 1), rounds, size: members.length, position: members.indexOf(ei) + 1 };
+}
 
 export function currentExercise(state: WorkoutSession): SessionExercise | null {
   return state.exercises[state.currentExerciseIndex] ?? null;

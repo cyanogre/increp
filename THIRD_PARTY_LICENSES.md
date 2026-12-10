@@ -27,6 +27,13 @@ instaladas cuando se redactó este documento (2026-12-09).
   - Las imágenes no se usan para entrenar ni alimentar modelos generativos
     (término 5).
   - No se usan archivos de `premium-samples/` (término 6).
+  - **Fondo de las imágenes:** el término 4 permite redimensionar, recortar y
+    recolorear las imágenes para su uso en la app. Al sincronizar,
+    `scripts/catalog/background.mjs` sustituye el fondo azul liso por
+    transparencia con un algoritmo determinista (color de fondo por mediana del
+    borde, relleno por conectividad y desmezcla del contorno). No interviene
+    ningún modelo generativo. El resultado se trata como derivado de RepDB:
+    tampoco se sube al repositorio ni sale de la app.
 - **Fuentes:** <https://repdb.co> · <https://github.com/RepDB/exercise-dataset>
   · <https://exercise-dataset.com>
 

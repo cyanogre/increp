@@ -99,7 +99,8 @@ export async function planProgramDay(
   const items: PlanItem[] = [];
   for (const pe of day.exercises) {
     const config = applyWeekModifier(pe.config, mod, loadStepKg);
-    items.push(await planItem(db, pe.exerciseId, nameOf(pe.exerciseId), pe.id, config, temporaryIds, { program, mod, loadStepKg }));
+    const item = await planItem(db, pe.exerciseId, nameOf(pe.exerciseId), pe.id, config, temporaryIds, { program, mod, loadStepKg });
+    items.push({ ...item, circuit: pe.circuit ?? null });
   }
   return {
     name: `${program.name} · ${day.name}`,

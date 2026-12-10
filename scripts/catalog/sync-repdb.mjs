@@ -18,7 +18,8 @@
  *
  * Outputs (git-ignored):
  *   assets/catalog/repdb.catalog       normalized JSON (read once at import)
- *   assets/catalog/images/*.webp       illustrations resized to 384 px
+ *   assets/catalog/images/*.webp       illustrations resized to 384 px, with
+ *                                      the blue backdrop made transparent
  *   src/catalog/generated/index.ts     version + require() map for Metro
  *
  * Never feed these images to generative models (license term 5) and never
@@ -28,6 +29,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { knockOutBackground } from './background.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CACHE = path.join(ROOT, '.cache', 'repdb');
@@ -127,7 +129,13 @@ async function main() {
       const key = queue.shift();
       try {
         const src = await readSource(`images/flat/${key}.webp`);
-        const out = await sharp(src).resize(IMAGE_SIZE, IMAGE_SIZE, { fit: 'cover' }).webp({ quality: IMAGE_QUALITY, effort: 5 }).toBuffer();
+        // Resize, then swap RepDB's blue backdrop for transparency (term 4) so
+        // the app draws its own paper colour behind the figure.
+        const { data: px, info } = await sharp(src).resize(IMAGE_SIZE, IMAGE_SIZE, { fit: 'cover' }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+        const cut = knockOutBackground(px, info.width, info.height);
+        const out = await sharp(Buffer.from(cut), { raw: { width: info.width, height: info.height, channels: 4 } })
+          .webp({ quality: IMAGE_QUALITY, alphaQuality: 90, effort: 5 })
+          .toBuffer();
         writeFileSync(path.join(OUT_IMAGES, `${key}.webp`), out);
         bytes += out.length;
       } catch (err) {

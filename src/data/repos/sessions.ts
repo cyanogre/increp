@@ -39,6 +39,7 @@ interface SeRow {
   program_exercise_id: string | null;
   config_snapshot: string;
   substituted_from: string | null;
+  circuit: string | null;
   status: SessionExercise['status'];
   notes: string;
 }
@@ -104,12 +105,12 @@ export async function saveSession(db: Db, s: WorkoutSession): Promise<void> {
     for (const [pos, e] of s.exercises.entries()) {
       await tx.run(
         `INSERT INTO session_exercises (id, session_id, position, exercise_id, exercise_name, program_exercise_id,
-           config_snapshot, substituted_from, status, notes)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           config_snapshot, substituted_from, status, notes, circuit)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET position = excluded.position, exercise_id = excluded.exercise_id,
            exercise_name = excluded.exercise_name, program_exercise_id = excluded.program_exercise_id,
            config_snapshot = excluded.config_snapshot, substituted_from = excluded.substituted_from,
-           status = excluded.status, notes = excluded.notes`,
+           status = excluded.status, notes = excluded.notes, circuit = excluded.circuit`,
         [
           e.id,
           s.id,
@@ -121,6 +122,7 @@ export async function saveSession(db: Db, s: WorkoutSession): Promise<void> {
           e.substitutedFrom,
           e.status,
           e.notes,
+          e.circuit ?? null,
         ],
       );
       await tx.run(
@@ -188,6 +190,7 @@ function assemble(rows: SessionRow[], exRows: SeRow[], setRows: SetRow[]): Worko
       programExerciseId: r.program_exercise_id,
       config: sanitizeSetConfiguration(json(r.config_snapshot, {})),
       substitutedFrom: r.substituted_from,
+      circuit: r.circuit ?? null,
       status: r.status,
       notes: r.notes,
       sets: sets.get(r.id) ?? [],

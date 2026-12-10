@@ -10,15 +10,18 @@ import {
   ClipboardPaste,
   Copy,
   Ellipsis,
+  Link2,
   ListPlus,
   NotebookPen,
   Plus,
   Replace,
   SlidersHorizontal,
   Trash,
+  Unlink2,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { getProgram, saveProgram, sanitizeWeekPlan } from '@/data/repos/programs';
+import { linkWithNext, normalizeCircuits, unlinkFromNext } from '@/domain/circuit';
 import { newId } from '@/domain/ids';
 import { generateLadder, hasBlockingIssues, sanitizeSetConfiguration, validateSetConfiguration } from '@/domain/ladder';
 import type { Difficulty, ProgramDay, ProgramExercise, ProgramGoal, ProgramStatus, SetConfiguration, WeekModifier } from '@/domain/types';
@@ -77,6 +80,13 @@ function move<T>(arr: T[], from: number, to: number): T[] {
   const [x] = out.splice(from, 1);
   out.splice(to, 0, x);
   return out;
+}
+
+/** Move an exercise; it leaves its circuit, and circuits stay consecutive. */
+function moveExercise(arr: ProgramExercise[], from: number, to: number): ProgramExercise[] {
+  if (to < 0 || to >= arr.length || from === to) return arr;
+  const detached = arr.map((e, i) => (i === from ? { ...e, circuit: null } : e));
+  return normalizeCircuits(move(detached, from, to));
 }
 
 type ExerciseRef = { day: number; index: number };
@@ -464,10 +474,18 @@ export function ProgramBuilder({ programId }: { programId?: string }) {
 
             {day.exercises.map((pe, i) => {
               const ex = byId.get(pe.exerciseId);
+              const nextPe = day.exercises[i + 1];
+              const linked = !!pe.circuit && nextPe?.circuit === pe.circuit;
+              const firstOfCircuit = !!pe.circuit && day.exercises[i - 1]?.circuit !== pe.circuit;
               const invalid = configIssues.some((r) => r.day === safeDay && r.index === i);
               const planned = generateLadder(pe.config, stepKg);
               return (
-                <View key={pe.id} style={[styles.exercise, { borderTopColor: palette.line }]}>
+                <View key={pe.id} style={[pe.circuit ? styles.circuitMember : styles.exercise, { borderTopColor: palette.line, borderLeftColor: palette.info }, pe.circuit && !firstOfCircuit ? styles.circuitInner : null]}>
+                  {firstOfCircuit ? (
+                    <Txt variant="micro" color="info" testID={`builder-circuit-${i}`}>
+                      ↻ {t('circuit.label')} · {t('circuit.rounds', { count: Math.max(...day.exercises.filter((e) => e.circuit === pe.circuit).map((e) => e.config.setCount)) })}
+                    </Txt>
+                  ) : null}
                   <View style={styles.exerciseHead}>
                     <ExerciseImage exercise={ex} size={44} />
                     <Pressable style={{ flex: 1 }} onPress={() => openConfig({ day: safeDay, index: i })} accessibilityRole="button" accessibilityHint={t('builder.tapToEdit')}>
@@ -487,6 +505,22 @@ export function ProgramBuilder({ programId }: { programId?: string }) {
                     <Txt variant="micro" color="textTertiary" numberOfLines={2}>
                       {pe.notes}
                     </Txt>
+                  ) : null}
+                  {pe.circuit && !linked ? (
+                    <Txt variant="micro" color="textSecondary">
+                      {t('circuit.roundRestHint', { rest: f.clock(pe.config.restSeconds) })}
+                    </Txt>
+                  ) : null}
+                  {nextPe ? (
+                    <Button
+                      label={linked ? t('circuit.unlink') : t('circuit.link')}
+                      icon={linked ? Unlink2 : Link2}
+                      variant="ghost"
+                      onPress={() => updateDay(safeDay, (d) => ({ ...d, exercises: linked ? unlinkFromNext(d.exercises, i) : linkWithNext(d.exercises, i) }))}
+                      accessibilityHint={t('circuit.linkHint', { a: nameOf(pe.exerciseId), b: nameOf(nextPe.exerciseId) })}
+                      style={{ alignSelf: 'flex-start' }}
+                      testID={`builder-link-${i}`}
+                    />
                   ) : null}
                 </View>
               );
@@ -555,7 +589,7 @@ export function ProgramBuilder({ programId }: { programId?: string }) {
               icon={ArrowUp}
               disabled={menuRef.index === 0}
               onPress={() => {
-                updateDay(menuRef.day, (d) => ({ ...d, exercises: move(d.exercises, menuRef.index, menuRef.index - 1) }));
+                updateDay(menuRef.day, (d) => ({ ...d, exercises: moveExercise(d.exercises, menuRef.index, menuRef.index - 1) }));
                 setMenuRef(null);
               }}
             />
@@ -564,7 +598,7 @@ export function ProgramBuilder({ programId }: { programId?: string }) {
               icon={ArrowDown}
               disabled={menuRef.index >= (days[menuRef.day]?.exercises.length ?? 0) - 1}
               onPress={() => {
-                updateDay(menuRef.day, (d) => ({ ...d, exercises: move(d.exercises, menuRef.index, menuRef.index + 1) }));
+                updateDay(menuRef.day, (d) => ({ ...d, exercises: moveExercise(d.exercises, menuRef.index, menuRef.index + 1) }));
                 setMenuRef(null);
               }}
             />
@@ -575,7 +609,7 @@ export function ProgramBuilder({ programId }: { programId?: string }) {
                 onPress={() => {
                   const src = menuExercise;
                   const next = (menuRef.day + 1) % days.length;
-                  updateDay(next, (d) => ({ ...d, exercises: [...d.exercises, { ...src, id: newId(), config: sanitizeSetConfiguration(JSON.parse(JSON.stringify(src.config))) }] }));
+                  updateDay(next, (d) => ({ ...d, exercises: [...d.exercises, { ...src, id: newId(), circuit: null, config: sanitizeSetConfiguration(JSON.parse(JSON.stringify(src.config))) }] }));
                   setMenuRef(null);
                   toast(t('builder.copiedToDay', { name: days[next].name }));
                 }}
@@ -588,14 +622,14 @@ export function ProgramBuilder({ programId }: { programId?: string }) {
               onPress={() => {
                 const ref = menuRef;
                 const removed = menuExercise;
-                updateDay(ref.day, (d) => ({ ...d, exercises: d.exercises.filter((_, j) => j !== ref.index) }));
+                updateDay(ref.day, (d) => ({ ...d, exercises: normalizeCircuits(d.exercises.filter((_, j) => j !== ref.index)) }));
                 setMenuRef(null);
                 toast(t('builder.removed', { name: nameOf(removed.exerciseId) }), {
                   actionLabel: t('common.undo'),
                   onAction: () =>
                     updateDay(ref.day, (d) => {
                       const ex = d.exercises.slice();
-                      ex.splice(ref.index, 0, removed);
+                      ex.splice(ref.index, 0, { ...removed, circuit: null });
                       return { ...d, exercises: ex };
                     }),
                 });
@@ -646,6 +680,8 @@ const styles = StyleSheet.create({
   dayTabs: { gap: space.xs, paddingVertical: space.xs },
   dayHead: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm },
   exercise: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: space.md, marginTop: space.md, gap: space.sm },
+  circuitMember: { borderTopWidth: StyleSheet.hairlineWidth, borderLeftWidth: 3, paddingLeft: space.md, paddingTop: space.md, marginTop: space.md, gap: space.sm },
+  circuitInner: { borderTopWidth: 0, marginTop: 0 },
   exerciseHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   radius: { borderRadius: radius.md },
 });

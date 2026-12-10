@@ -291,6 +291,16 @@ CREATE TABLE user_preferences (
 )
 `),
   },
+  {
+    version: 2,
+    name: 'circuit_ladders',
+    // Exercises sharing a key are trained in rounds. Nullable: older data and
+    // older backups simply have no circuits.
+    up: sql(`
+ALTER TABLE program_exercises ADD COLUMN circuit TEXT;
+ALTER TABLE session_exercises ADD COLUMN circuit TEXT
+`),
+  },
 ];
 
 export const LATEST_SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;

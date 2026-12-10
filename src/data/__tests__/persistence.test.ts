@@ -248,6 +248,32 @@ describe('programs', () => {
     expect(imported?.status).toBe('draft');
     await expect(importProgramFile(db, { format: 'nope' })).rejects.toThrow('invalid_program_file');
   });
+  it('keeps circuits through save, load, duplicate, export/import and sessions', async () => {
+    const cfg = defaultSetConfiguration({ startReps: 3, setCount: 3, restSeconds: 15 });
+    const day: ProgramDay = {
+      id: 'dc',
+      position: 0,
+      name: 'C',
+      notes: '',
+      exercises: [
+        { id: 'x1', exerciseId: repdbId('row'), position: 0, notes: '', config: cfg, circuit: 'k' },
+        { id: 'x2', exerciseId: repdbId('bench'), position: 1, notes: '', config: { ...cfg, restSeconds: 120 }, circuit: 'k' },
+      ],
+    };
+    const id = await saveProgram(db, { name: 'Circ', goal: 'general', level: 'beginner', weeks: 1, days: [day] });
+    const p = (await getProgram(db, id))!;
+    expect(p.days[0].exercises.map((e) => e.circuit)).toEqual(['c1', 'c1']);
+    const copy = (await getProgram(db, await duplicateProgram(db, id, 'copy')))!;
+    expect(copy.days[0].exercises.map((e) => e.circuit)).toEqual(['c1', 'c1']);
+    const imported = (await getProgram(db, (await importProgramFile(db, JSON.parse(JSON.stringify(programToFile(p))))).id))!;
+    expect(imported.days[0].exercises.map((e) => e.circuit)).toEqual(['c1', 'c1']);
+    const s = createSession(
+      { name: 'S', items: p.days[0].exercises.map((e) => ({ exerciseId: e.exerciseId, exerciseName: 'x', programExerciseId: e.id, config: e.config, circuit: e.circuit })) },
+      ctx(1000),
+    );
+    await saveSession(db, s);
+    expect((await loadSession(db, s.id))?.exercises.map((e) => e.circuit)).toEqual(['c1', 'c1']);
+  });
   it('rejects invalid configurations at the database level', async () => {
     const id = await saveProgram(db, { name: 'X', goal: 'general', level: 'beginner', weeks: 1, days: days() });
     await expect(db.run('UPDATE program_exercises SET start_reps = 0 WHERE day_id IN (SELECT id FROM program_days WHERE program_id = ?)', [id])).rejects.toThrow();

@@ -13,6 +13,7 @@ import {
   Pause,
   Play,
   Plus,
+  Repeat,
   SkipForward,
   Trash,
   Undo2,
@@ -24,7 +25,7 @@ import type { TFunction } from 'i18next';
 import { exerciseHistory } from '@/data/repos/sessions';
 import type { SessionExercise, SessionSet, WorkoutSession } from '@/domain/types';
 import { bodyOf, sessionKcal, sessionKcalInput } from '@/domain/body';
-import { activeElapsedMs, currentSet, restRemainingMs, sessionProgress } from '@/domain/workout';
+import { activeElapsedMs, circuitRound, currentSet, restRemainingMs, sessionProgress } from '@/domain/workout';
 import { cancelRestNotification, haptic, playRestEnd, playSound, scheduleRestNotification } from '@/services/feedback';
 import { abandonWorkout, addExercisesToSession, finishWorkout } from '@/state/actions';
 import { useApp } from '@/state/app';
@@ -207,6 +208,7 @@ function ActiveWorkout({ session }: { session: WorkoutSession }) {
     router.push({ pathname: '/exercise/pick', params: { similar: exercise.exerciseId } });
   };
 
+  const round = exercise ? circuitRound(session, session.currentExerciseIndex) : null;
   const nextPendingIndex = session.exercises.findIndex((e) => e.sets.some((s) => s.status === 'pending'));
   const prevSets = previous.data?.sets.filter((s) => s.kind === 'work' && (s.status === 'done' || s.status === 'partial')) ?? [];
   const prevText = prevSets.length
@@ -262,8 +264,9 @@ function ActiveWorkout({ session }: { session: WorkoutSession }) {
               ]}
               testID={`workout-ex-${i}`}
             >
-              <Txt variant="micro" color={done ? 'accentText' : 'textSecondary'} tabular>
+              <Txt variant="micro" color={done ? 'accentText' : e.circuit ? 'info' : 'textSecondary'} tabular>
                 {i + 1}
+                {e.circuit ? ' ↻' : ''}
                 {done ? ' ✓' : ''}
               </Txt>
               <Txt variant="smallStrong" numberOfLines={1} style={{ maxWidth: 140 }} color={done && !selected ? 'textSecondary' : 'text'}>
@@ -294,6 +297,22 @@ function ActiveWorkout({ session }: { session: WorkoutSession }) {
             </View>
             <IconButton icon={Ellipsis} label={t('workout.exerciseMenu')} onPress={() => setSheet('exercise')} bordered testID="workout-ex-menu" />
           </View>
+
+          {round ? (
+            <View
+              style={[styles.circuit, { borderColor: palette.info }]}
+              accessibilityLabel={t('circuit.bannerA11y', { round: round.round, rounds: round.rounds, position: round.position, size: round.size })}
+              testID="workout-circuit"
+            >
+              <Repeat size={16} color={palette.info} />
+              <Txt variant="smallStrong" color="info">
+                {t('circuit.round', { round: round.round, rounds: round.rounds })}
+              </Txt>
+              <Txt variant="small" color="textSecondary">
+                · {t('circuit.position', { position: round.position, size: round.size })}
+              </Txt>
+            </View>
+          ) : null}
 
           <View style={[styles.ladderBox, { backgroundColor: palette.surface, borderColor: palette.line }]}>
             <Ladder steps={steps} height={150} timeBased={timeBased} onPressStep={(i) => setEditSet(exercise.sets[i] ?? null)} testID="workout-ladder" />
@@ -551,6 +570,7 @@ const styles = StyleSheet.create({
   stripItem: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.xs, minHeight: 44, justifyContent: 'center' },
   stripAdd: { alignItems: 'center', width: 44, paddingHorizontal: 0 },
   exHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  circuit: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginTop: space.md, alignSelf: 'flex-start', borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: space.xs },
   ladderBox: { marginTop: space.md, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.md },
   panel: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.lg, gap: space.md, alignItems: 'center' },
   row: { flexDirection: 'row', gap: space.sm, alignSelf: 'stretch' },

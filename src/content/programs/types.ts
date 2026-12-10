@@ -10,6 +10,8 @@ export interface TemplateExercise {
   exercise: string;
   config: Partial<SetConfiguration>;
   notes?: Localized;
+  /** Exercises sharing this key are done in rounds (circuit ladder). */
+  circuit?: string;
 }
 
 export interface TemplateDay {

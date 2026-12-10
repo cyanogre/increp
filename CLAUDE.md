@@ -4,7 +4,9 @@
 
 INCREP es una app de entrenamiento personal (Expo SDK 58, React Native 0.88,
 TypeScript, Expo Router) centrada en las series ascendentes:
-reps(i) = inicio + (i − 1) × incremento. Filosofía: "You vs. You · Every set
+reps(i) = inicio + (i − 1) × incremento. Las escaleras pueden engancharse en
+circuito (A₁ B₁ C₁ → A₂ B₂ C₂…): series cortas, transición breve y descanso
+largo al cerrar la ronda (`src/domain/circuit.ts`). Filosofía: "You vs. You · Every set
 goes further". No hay funciones sociales ni mecánicas de manipulación.
 
 Consulta antes de trabajar:

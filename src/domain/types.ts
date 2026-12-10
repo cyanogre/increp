@@ -166,6 +166,8 @@ export interface ProgramExercise {
   position: number;
   config: SetConfiguration;
   notes: string;
+  /** Circuit key shared with neighbouring exercises (see domain/circuit.ts). */
+  circuit?: string | null;
 }
 
 export interface ProgramDay {
@@ -242,6 +244,8 @@ export interface SessionExercise {
   /** Snapshot of the configuration that generated the plan. */
   config: SetConfiguration;
   substitutedFrom: ID | null;
+  /** Circuit key: exercises sharing it are done in rounds (A₁ B₁ C₁ → A₂ …). */
+  circuit?: string | null;
   status: SessionExerciseStatus;
   notes: string;
   sets: SessionSet[];

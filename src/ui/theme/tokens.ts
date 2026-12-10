@@ -32,7 +32,11 @@ export interface Palette {
   danger: string;
   info: string;
   success: string;
-  /** Illustrations background frame (RepDB art has a light backdrop). */
+  /**
+   * Backdrop behind RepDB illustrations. Their blue background is knocked out
+   * at sync time (scripts/catalog/background.mjs), so this washi tone shows
+   * through; it stays light in dark mode because the line art is dark.
+   */
   mediaFrame: string;
   overlay: string;
   /** Sticker edge drawn around the mascot so it reads on any background. */
@@ -73,7 +77,7 @@ export const darkPalette: Palette = {
   danger: '#F2858F',
   info: '#9CB9E6',
   success: '#A8C77F',
-  mediaFrame: '#DCEFF7',
+  mediaFrame: '#D9CDB8',
   overlay: 'rgba(10,8,7,0.72)',
   sticker: '#F3EADB',
   stepPending: '#27211D',
@@ -105,7 +109,7 @@ export const lightPalette: Palette = {
   danger: '#B0283F',
   info: '#2F5585',
   success: '#4E7330',
-  mediaFrame: '#DCEFF7',
+  mediaFrame: '#F2E9D8',
   overlay: 'rgba(46,37,32,0.42)',
   sticker: '#FFFFFF',
   stepPending: '#FFFCF6',
