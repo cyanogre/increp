@@ -64,7 +64,8 @@
     "postinstall": "node scripts/catalog/ensure-catalog.mjs",
     "doctor": "npx expo-doctor",
     "brand:illustrations": "node scripts/brand/optimize-illustrations.mjs",
-    "brand:sounds": "node scripts/brand/render-sounds.mjs"
+    "brand:sounds": "node scripts/brand/render-sounds.mjs",
+    "eas-build-post-install": "test -f assets/catalog/repdb.catalog || node scripts/catalog/sync-repdb.mjs"
   },
   "private": true
 }
