@@ -317,6 +317,12 @@ Preparado para la publicación (verificado):
   plano, superposición, almacenamiento) y la versión pasa a 1.0.0.
 - EAS: `eas.json` con perfiles `preview` (APK) y `production` (AAB).
 
+Ilustraciones animadas: `scripts/brand/harmonize-gifs.py` iguala los colores
+planos entre fotogramas de los GIF (la deriva media baja en todos; p. ej.
+`program-gym` 3,1 → 1,0) con una paleta común sin tramado. Copias de la app
+regeneradas con `npm run brand:illustrations`. Revisado a ojo en
+`focus-abs` y `program-gym`.
+
 Mejoras abiertas:
 
 - Oír los sonidos en dispositivos reales y ajustar volúmenes.
