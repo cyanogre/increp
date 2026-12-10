@@ -12,6 +12,8 @@ import { useFormat } from '../format';
 import { useTheme } from '../theme/ThemeProvider';
 import { space } from '../theme/tokens';
 import { MonthCalendar } from './MonthCalendar';
+import { dayStamps } from '@/domain/rpg';
+import { useRecordCounts } from '../rpg/useCharacter';
 
 /** Calendar of trained days + every completed session, newest first. */
 export function HistoryTab({ sessions, now }: { sessions: WorkoutSession[]; now: number }) {
@@ -20,6 +22,8 @@ export function HistoryTab({ sessions, now }: { sessions: WorkoutSession[]; now:
   const [month, setMonth] = useState(now);
   const [day, setDay] = useState<number | null>(null);
   const activity = useMemo(() => activityDays(sessions), [sessions]);
+  const records = useRecordCounts().data;
+  const stamps = useMemo(() => dayStamps(sessions, (id) => records?.get(id) ?? 0), [sessions, records]);
   const monthKey = (ts: number) => {
     const d = new Date(ts);
     return `${d.getFullYear()}-${d.getMonth()}`;
@@ -48,6 +52,7 @@ export function HistoryTab({ sessions, now }: { sessions: WorkoutSession[]; now:
           month={month}
           onMonthChange={setMonth}
           activity={activity}
+          stamps={stamps}
           range={day != null ? { from: day, to: day } : null}
           onDayPress={(d) => setDay(activity.has(dayKey(d)) && day !== d ? d : null)}
           maxDate={now}

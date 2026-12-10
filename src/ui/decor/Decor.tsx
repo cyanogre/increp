@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Circle, G, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 import { useTheme } from '../theme/ThemeProvider';
 import { fonts } from '../theme/tokens';
 
@@ -63,7 +63,18 @@ export const Seigaiha = memo(SeigaihaImpl);
  * label, slightly rotated like a real stamp. Decorative (the surrounding text
  * already says "record"), so hidden from screen readers.
  */
-export function Hanko({ size = 40, label = 'PR', color, rotate = -10, style }: { size?: number; label?: string; color?: string; rotate?: number; style?: StyleProp<ViewStyle> }) {
+/** Drawn seal marks (paths, so they never depend on a font having the glyph). */
+const GLYPHS = {
+  // Brush tick.
+  check: 'M19 34 C23 37 26 40 28.5 44 C33 34 39 26 46 20',
+  // Five-point star.
+  star: 'M32 17 L36 27.5 L47 28 L38.5 35 L41.5 46 L32 40 L22.5 46 L25.5 35 L17 28 L28 27.5 Z',
+  // Closed loop with an arrow head: a circuit.
+  loop: 'M44 30 A12 12 0 1 1 38 21.5 M38 21.5 L37 15.5 M38 21.5 L43.5 19.5',
+} as const;
+export type HankoGlyph = keyof typeof GLYPHS;
+
+export function Hanko({ size = 40, label = 'PR', glyph, color, rotate = -10, style }: { size?: number; label?: string; glyph?: HankoGlyph; color?: string; rotate?: number; style?: StyleProp<ViewStyle> }) {
   const { palette } = useTheme();
   const c = color ?? palette.accentText;
   const fontSize = label.length > 2 ? 20 : 26;
@@ -72,9 +83,13 @@ export function Hanko({ size = 40, label = 'PR', color, rotate = -10, style }: {
       <Svg width={size} height={size} viewBox="0 0 64 64">
         <Circle cx={32} cy={32} r={29} fill="none" stroke={c} strokeWidth={3.5} />
         <Circle cx={32} cy={32} r={23.5} fill="none" stroke={c} strokeWidth={1.5} />
-        <SvgText x={32} y={32 + fontSize * 0.36} fill={c} fontSize={fontSize} fontFamily={fonts.display} textAnchor="middle">
-          {label}
-        </SvgText>
+        {glyph ? (
+          <Path d={GLYPHS[glyph]} fill={glyph === 'star' ? c : 'none'} stroke={c} strokeWidth={glyph === 'star' ? 1.5 : 4.5} strokeLinecap="round" strokeLinejoin="round" />
+        ) : (
+          <SvgText x={32} y={32 + fontSize * 0.36} fill={c} fontSize={fontSize} fontFamily={fonts.display} textAnchor="middle">
+            {label}
+          </SvgText>
+        )}
       </Svg>
     </View>
   );

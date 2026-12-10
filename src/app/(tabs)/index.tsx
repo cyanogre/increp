@@ -9,6 +9,8 @@ import { useProgressData } from '@/ui/progress/useProgressData';
 import { useFormat } from '@/ui/format';
 import { FreeSection, LastSection, NextCard, ProgramSection, RecommendationsSection, UpcomingSection, WeekSection } from '@/ui/today/TodaySections';
 import { space } from '@/ui/theme/tokens';
+import { LevelCard } from '@/ui/rpg/parts';
+import { useCharacter } from '@/ui/rpg/useCharacter';
 
 function greetingKey(hour: number) {
   return hour < 6 ? 'evening' : hour < 13 ? 'morning' : hour < 21 ? 'afternoon' : 'evening';
@@ -24,11 +26,17 @@ export default function TodayScreen() {
   const q = useProgressData();
   const sessions = q.data?.sessions ?? [];
   const program = q.data?.program ?? null;
+  const path = useCharacter();
 
   const render = (key: HomeSection) => {
     switch (key) {
       case 'next':
-        return <NextCard key={key} open={open} program={program} />;
+        return (
+          <View key={key} style={{ gap: space.md }}>
+            <NextCard open={open} program={program} />
+            {path ? <LevelCard character={path.character} /> : null}
+          </View>
+        );
       case 'program':
         return program ? <ProgramSection key={key} program={program} /> : null;
       case 'recommendations':

@@ -2,7 +2,7 @@ import { Text as RNText, type TextProps, type TextStyle, type StyleProp } from '
 import { useTheme } from '../theme/ThemeProvider';
 import type { Palette, TypeVariant } from '../theme/tokens';
 
-export type ColorKey = keyof Omit<Palette, 'heat'>;
+export type ColorKey = keyof Omit<Palette, 'heat' | 'belts'>;
 
 export interface TxtProps extends TextProps {
   variant?: TypeVariant;

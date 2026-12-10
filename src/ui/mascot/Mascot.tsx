@@ -1,5 +1,5 @@
 import { memo, useEffect, type ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated';
 import Svg, { Ellipse, G, Path, Rect } from 'react-native-svg';
 import { useTheme } from '../theme/ThemeProvider';
@@ -340,12 +340,20 @@ function AnimatedLayer({
     };
   });
   return (
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, style]}>
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, COMPOSITED, style]}>
       <Svg width={width} height={height} viewBox={viewBox}>
         {layerArt([layer], rim)}
       </Svg>
     </Animated.View>
   );
 }
+
+/**
+ * On web every moving layer is its own element; without a compositor layer the
+ * browser snaps each one to whole pixels independently, so outline, body and
+ * head drift a pixel apart every frame and the dog seems to vibrate. Promoting
+ * them keeps sub-pixel motion smooth and in step.
+ */
+const COMPOSITED = Platform.OS === 'web' ? ({ willChange: 'transform', backfaceVisibility: 'hidden' } as object) : null;
 
 export const Mascot = memo(MascotImpl);

@@ -55,6 +55,8 @@ export interface Palette {
   heat: [string, string, string, string, string];
   /** Single-series chart marks (bars, lines, dots); ≥ 3:1 vs surface. */
   chartMark: string;
+  /** Rank belts of the training path (kyū → dan). */
+  belts: Record<'white' | 'yellow' | 'orange' | 'green' | 'blue' | 'purple' | 'brown' | 'black', string>;
 }
 
 /** Sumi night: warm ink background, paper-coloured text. */
@@ -87,6 +89,7 @@ export const darkPalette: Palette = {
   stepSkipped: '#332B26',
   heat: ['#3A322C', '#824529', '#AC5B31', '#D8773F', '#F7A672'],
   chartMark: '#F08F5A',
+  belts: { white: '#F3EADB', yellow: '#E8C062', orange: '#F08F5A', green: '#A8C77F', blue: '#9CB9E6', purple: '#B89BD6', brown: '#B07A55', black: '#0E0B09' },
 };
 
 /** Kinari paper: unbleached background, sumi-brown text. */
@@ -119,6 +122,7 @@ export const lightPalette: Palette = {
   stepSkipped: '#EFE7D8',
   heat: ['#EDE4D4', '#E9A27A', '#D9774A', '#B95229', '#8A3615'],
   chartMark: '#C24D25',
+  belts: { white: '#FFFDF8', yellow: '#E3B23C', orange: '#E07B39', green: '#5C8A3A', blue: '#3A64A8', purple: '#7A4FA0', brown: '#7A4A2A', black: '#1C1815' },
 };
 
 /** Lexend (SIL OFL 1.1): designed for reading speed; clear numbers at a glance mid-set. */

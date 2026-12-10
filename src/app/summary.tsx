@@ -29,6 +29,7 @@ import { Hanko } from '@/ui/decor/Decor';
 import { useTheme } from '@/ui/theme/ThemeProvider';
 import { space } from '@/ui/theme/tokens';
 import { Banner } from '@/ui/illustrations/Illustration';
+import { XpGain } from '@/ui/rpg/XpGain';
 
 export default function SummaryScreen() {
   const session = useSummary((s) => s.session);
@@ -125,6 +126,9 @@ function Summary({ session, recommendations, records }: { session: WorkoutSessio
       <View style={styles.hero}>
         <Banner name="summary" height={150} style={{ alignSelf: 'stretch' }} />
         {improved.length > 0 ? <Hanko size={56} style={styles.heroStamp} /> : null}
+      </View>
+      <View style={{ marginTop: space.sm }}>
+        <XpGain session={session} records={improved.length} />
       </View>
       <View style={{ marginTop: space.sm }}>
         <StatGrid>

@@ -5,6 +5,8 @@ import type { LucideProps } from 'lucide-react-native';
 import { useTheme } from '../theme/ThemeProvider';
 import { radius, space, touch } from '../theme/tokens';
 import { Txt } from './Text';
+import Animated from 'react-native-reanimated';
+import { COMPOSITED, useJelly } from '../motion/jelly';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'quiet';
 export type ButtonSize = 'md' | 'lg' | 'xl';
@@ -56,9 +58,13 @@ export function Button({
     danger: { bg: 'transparent', fg: palette.danger, border: palette.danger, pressed: palette.surfacePressed },
   }[variant];
   const fg = disabled ? palette.textTertiary : colors.fg;
+  const jelly = useJelly(size === 'md' ? 1 : 0.8);
   return (
+    <Animated.View style={[{ alignSelf: full ? 'stretch' : 'auto' }, style, COMPOSITED, jelly.style]}>
     <Pressable
       testID={testID}
+      onPressIn={jelly.pressIn}
+      onPressOut={jelly.pressOut}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
@@ -73,9 +79,8 @@ export function Button({
           backgroundColor: pressed ? colors.pressed : disabled && variant === 'primary' ? palette.surfacePressed : colors.bg,
           borderColor: disabled ? palette.line : colors.border,
           paddingHorizontal: size === 'md' ? space.lg : space.xl,
-          alignSelf: full ? 'stretch' : 'auto',
+          flexGrow: 1,
         },
-        style,
       ]}
     >
       {loading ? (
@@ -91,6 +96,7 @@ export function Button({
         </View>
       )}
     </Pressable>
+    </Animated.View>
   );
 }
 
@@ -110,9 +116,13 @@ export interface IconButtonProps {
 
 export function IconButton({ icon: Icon, label, onPress, onLongPress, size = touch.min, color, active, disabled, bordered, style, testID }: IconButtonProps) {
   const { palette } = useTheme();
+  const jelly = useJelly(1.3);
   return (
+    <Animated.View style={[style, COMPOSITED, jelly.style]}>
     <Pressable
       testID={testID}
+      onPressIn={jelly.pressIn}
+      onPressOut={jelly.pressOut}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: !!disabled, selected: !!active }}
@@ -131,7 +141,6 @@ export function IconButton({ icon: Icon, label, onPress, onLongPress, size = tou
           borderWidth: bordered ? 1 : 0,
           borderColor: palette.lineStrong,
         },
-        style,
       ]}
     >
       <Icon
@@ -140,6 +149,7 @@ export function IconButton({ icon: Icon, label, onPress, onLongPress, size = tou
         strokeWidth={2.25}
       />
     </Pressable>
+    </Animated.View>
   );
 }
 

@@ -4,6 +4,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { addDays, dayKey, startOfDay, startOfWeek } from '@/domain/stats';
 import { IconButton } from '../components/Button';
+import { Hanko, type HankoGlyph } from '../decor/Decor';
+import { JellyIn } from '../motion/jelly';
 import { Txt } from '../components/Text';
 import { useFormat } from '../format';
 import { useTheme } from '../theme/ThemeProvider';
@@ -22,6 +24,7 @@ export function MonthCalendar({
   month,
   onMonthChange,
   activity,
+  stamps,
   range,
   onDayPress,
   maxDate,
@@ -33,6 +36,8 @@ export function MonthCalendar({
   onMonthChange: (month: number) => void;
   /** Sessions per day key (YYYY-MM-DD). */
   activity?: Map<string, number>;
+  /** Stamp card mode: a hanko per trained day instead of a dot. */
+  stamps?: Map<string, HankoGlyph>;
   range?: DayRange | null;
   onDayPress?: (day: number) => void;
   maxDate?: number;
@@ -94,6 +99,7 @@ export function MonthCalendar({
           {row.map((d) => {
             const inMonth = new Date(d).getMonth() === monthIndex;
             const count = activity?.get(dayKey(d)) ?? 0;
+            const stamp = inMonth ? stamps?.get(dayKey(d)) : undefined;
             const disabled = limit != null && d > limit;
             const inRange = !!range && d >= startOfDay(range.from) && d <= startOfDay(range.to);
             const edge = !!range && (d === startOfDay(range.from) || d === startOfDay(range.to));
@@ -113,17 +119,25 @@ export function MonthCalendar({
                 ]}
                 testID={testID ? `${testID}-${dayKey(d)}` : undefined}
               >
+                {stamp ? (
+                  <JellyIn key={`${d}-${stamp}`} delay={(new Date(d).getDate() % 7) * 40} style={styles.stamp}>
+                    <Hanko size={34} glyph={stamp} rotate={((new Date(d).getDate() * 37) % 17) - 8} color={edge ? palette.onAccent : palette.accentText} />
+                  </JellyIn>
+                ) : null}
                 <Txt
-                  variant="smallStrong"
+                  variant={stamp ? 'micro' : 'smallStrong'}
                   tabular
-                  style={{
-                    color: edge ? palette.onAccent : !inMonth || disabled ? palette.textTertiary : d === today ? palette.accentText : palette.text,
-                    opacity: inMonth ? 1 : 0.5,
-                  }}
+                  style={[
+                    {
+                      color: edge ? palette.onAccent : stamp ? palette.textTertiary : !inMonth || disabled ? palette.textTertiary : d === today ? palette.accentText : palette.text,
+                      opacity: inMonth ? 1 : 0.5,
+                    },
+                    stamp ? styles.stampedDay : null,
+                  ]}
                 >
                   {new Date(d).getDate()}
                 </Txt>
-                {count > 0 ? <View style={[styles.dot, { backgroundColor: edge ? palette.onAccent : palette.chartMark }]} /> : <View style={styles.dotSpace} />}
+                {stamps ? null : count > 0 ? <View style={[styles.dot, { backgroundColor: edge ? palette.onAccent : palette.chartMark }]} /> : <View style={styles.dotSpace} />}
               </Pressable>
             );
           })}
@@ -138,6 +152,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row' },
   weekday: { flex: 1, textAlign: 'center', paddingVertical: space.xs },
   cell: { flex: 1, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, gap: 2 },
+  stamp: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
+  stampedDay: { position: 'absolute', top: 0, left: 2, fontSize: 9, lineHeight: 11 },
   dot: { width: 6, height: 6, borderRadius: 3 },
   dotSpace: { height: 6 },
 });

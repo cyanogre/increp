@@ -29,7 +29,7 @@ import {
   setProgramStatus,
   loadPrograms,
 } from '../repos/programs';
-import { bestRecords, rebuildRecords, recordSession } from '../repos/records';
+import { bestRecords, rebuildRecords, recordImprovementsBySession, recordSession } from '../repos/records';
 import {
   consumeTemporaryAdjustments,
   generateRecommendations,
@@ -346,6 +346,15 @@ describe('session summary data', () => {
 });
 
 describe('records and recommendations', () => {
+  it('counts celebrated improvements per session, not first values', async () => {
+    const a = await completedSession(repdbId('bench'), 50, 1_000_000);
+    await recordSession(db, a);
+    const b = await completedSession(repdbId('bench'), 60, 2_000_000);
+    await recordSession(db, b);
+    const counts = await recordImprovementsBySession(db);
+    expect(counts.get(a.id)).toBeUndefined();
+    expect(counts.get(b.id)).toBeGreaterThan(0);
+  });
   it('stores baselines, detects improvements and rebuilds after deletions', async () => {
     const s1 = await completedSession(repdbId('bench'), 60, 1_000);
     const first = await recordSession(db, s1);

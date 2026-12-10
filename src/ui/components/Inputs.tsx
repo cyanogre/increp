@@ -7,6 +7,8 @@ import { clamp, roundDecimals } from '@/domain/units';
 import { useTheme } from '../theme/ThemeProvider';
 import { radius, space, touch } from '../theme/tokens';
 import { Txt } from './Text';
+import Animated from 'react-native-reanimated';
+import { COMPOSITED, useJelly } from '../motion/jelly';
 
 // ---------------------------------------------------------------------------
 // ListRow
@@ -80,9 +82,19 @@ export function ListRow({ title, subtitle, value, icon: Icon, left, right, onPre
 export function Chip({ label, selected, onPress, icon: Icon, count, testID, small }: { label: string; selected?: boolean; onPress?: () => void; icon?: ComponentType<LucideProps>; count?: number; testID?: string; small?: boolean }) {
   const { palette } = useTheme();
   const fg = selected ? palette.onAccent : palette.text;
+  const jelly = useJelly(1.2);
+  const mounted = useRef(false);
+  useEffect(() => {
+    if (mounted.current) jelly.wobble(0.8);
+    mounted.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected]);
   return (
+    <Animated.View style={[COMPOSITED, jelly.style]}>
     <Pressable
       testID={testID}
+      onPressIn={jelly.pressIn}
+      onPressOut={jelly.pressOut}
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
       onPress={onPress ? () => { playSound('select'); onPress(); } : undefined}
@@ -106,6 +118,7 @@ export function Chip({ label, selected, onPress, icon: Icon, count, testID, smal
         </Txt>
       ) : null}
     </Pressable>
+    </Animated.View>
   );
 }
 

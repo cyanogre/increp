@@ -20,7 +20,7 @@ todavía en un dispositivo iOS/Android físico ni en un build nativo.
 
 Comprobaciones de la última iteración (ejecutadas, no supuestas):
 
-- `npx vitest run` → 20 archivos, 192 tests, todos en verde.
+- `npx vitest run` → 21 archivos, 198 tests, todos en verde.
 - `npx tsc --noEmit` → sin errores.
 - `npx expo lint` → sin errores ni avisos.
 - Recorridos web sin errores de consola:
@@ -46,6 +46,36 @@ Implementado y probado en web:
 - Lógica en `src/domain/body.ts`, con tests.
 - **Tipografía Lexend** (SIL OFL 1.1) en lugar de Nunito: más legible para
   números a simple vista durante la serie.
+
+## Tu camino (RPG), gelatina, crono y tarjeta de sellos (detalle)
+
+Implementado, con tests, y recorrido en web en claro y en oscuro:
+
+- **Tu camino** (`/character`, tarjeta en Hoy y bloque de XP en el resumen):
+  - XP por terminar sesiones, series hechas, escaleras y circuitos completos y
+    récords. Niveles con rangos de judo: del 10.º kyū (cinturón blanco) al
+    1.º dan (cinturón negro) y más allá.
+  - Seis atributos (Empuje, Tirón, Pierna, Núcleo, Brazos y Constancia) en un
+    hexágono, con la misma información en lista para lectores de pantalla.
+  - 14 sellos (*hanko*) con la fecha en que se consiguieron.
+  - Todo se **deriva** de las sesiones completadas y de los récords
+    (`src/domain/rpg.ts`, `recordImprovementsBySession`). No hay tablas nuevas
+    ni migraciones, las copias no cambian y borrar una sesión recalcula todo.
+  - Sin manipulación: sin rachas, vidas, moneda ni notificaciones. Descansar
+    nunca quita nada y Constancia cuenta semanas activas en total, no
+    seguidas.
+- **Tarjeta de sellos:** el calendario (Progreso → Historial y Tu camino) pone
+  un sello por día entrenado: ✓ normal, ↻ circuito completo y ★ récord. Los
+  sellos son trazos SVG, no texto, para no depender de glifos de una fuente.
+- **Gelatina** (`src/ui/motion/jelly.tsx`): los botones, botones de icono y
+  chips se aplastan al pulsarlos y rebotan al soltarlos con muelles poco
+  amortiguados. Los chips tiemblan al seleccionarse y los elementos nuevos
+  entran con rebote. Medido en web: ×1,04 × 0,93 al pulsar, estirón al soltar
+  y vuelta a 1. Con "Reducir movimiento" no se anima nada.
+- **Crono de descanso:** esfera con marcas de segundos, arco que se vacía,
+  respiración lenta y dígitos que saltan como gelatina en los últimos 5 s.
+- **Perrito:** en web cada capa animada redondeaba a píxel por su cuenta y el
+  dibujo "vibraba". Ahora las capas se componen en la GPU (`willChange`).
 
 ## Escaleras en circuito y fondo de las imágenes (detalle)
 

@@ -3,7 +3,7 @@
  * records can be shown); the current best is the maximum value per type.
  */
 import { newId } from '@/domain/ids';
-import { evaluateRecords, sessionExerciseRecords, type RecordEvaluation } from '@/domain/records';
+import { CELEBRATED_RECORDS, evaluateRecords, sessionExerciseRecords, type RecordEvaluation } from '@/domain/records';
 import type { PersonalRecord, RecordType, WorkoutSession } from '@/domain/types';
 import { bool, type Db } from '../db';
 import { listSessions } from './sessions';
@@ -134,4 +134,21 @@ export async function rebuildRecords(db: Db, exerciseIds: string[]): Promise<voi
       }
     }
   });
+}
+
+/**
+ * Celebrated record improvements per session: stored values that beat an
+ * earlier value of the same exercise and type (first values are baselines).
+ */
+export async function recordImprovementsBySession(db: Db): Promise<Map<string, number>> {
+  const types = JSON.stringify(CELEBRATED_RECORDS);
+  const rows = await db.all<{ session_id: string; n: number }>(
+    `SELECT r.session_id, COUNT(*) AS n FROM personal_records r
+     WHERE r.type IN (SELECT value FROM json_each(?))
+       AND EXISTS (SELECT 1 FROM personal_records p
+                   WHERE p.exercise_id = r.exercise_id AND p.type = r.type AND p.achieved_at < r.achieved_at)
+     GROUP BY r.session_id`,
+    [types],
+  );
+  return new Map(rows.map((r) => [r.session_id, r.n]));
 }
