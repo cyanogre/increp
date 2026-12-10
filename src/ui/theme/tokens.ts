@@ -13,6 +13,8 @@
 export interface Palette {
   bg: string;
   surface: string;
+  /** Translucent paper behind text laid over illustrations (keeps AA contrast). */
+  scrim: string;
   surfaceAlt: string;
   surfacePressed: string;
   line: string;
@@ -63,6 +65,7 @@ export interface Palette {
 export const darkPalette: Palette = {
   bg: '#1C1815',
   surface: '#27211D',
+  scrim: 'rgba(28,24,21,0.86)',
   surfaceAlt: '#211C19',
   surfacePressed: '#332B26',
   line: '#352D28',
@@ -96,6 +99,7 @@ export const darkPalette: Palette = {
 export const lightPalette: Palette = {
   bg: '#F6F0E4',
   surface: '#FFFCF6',
+  scrim: 'rgba(255,252,246,0.9)',
   surfaceAlt: '#EFE7D8',
   surfacePressed: '#E8DECB',
   line: '#E7DDCB',

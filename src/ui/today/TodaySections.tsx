@@ -33,11 +33,12 @@ export function NextCard({ open, program }: { open: WorkoutSession | null; progr
 
 /** Main Today card: the owner's wallpaper behind, text on the clear left side. */
 function HeroFrame({ children, actions, mascot, testID }: { children: ReactNode; actions: ReactNode; mascot: 'lift' | 'rest'; testID?: string }) {
+  const { palette } = useTheme();
   return (
     <View testID={testID}>
       <Wallpaper name={mascot === 'lift' ? 'start' : 'today'}>
         <View style={styles.heroBody}>
-          <View style={styles.heroText}>{children}</View>
+          <View style={[styles.heroText, { backgroundColor: palette.scrim }]}>{children}</View>
         </View>
         <View style={styles.heroActions}>{actions}</View>
       </Wallpaper>
@@ -319,6 +320,7 @@ export function WeekSection({ sessions, now }: { sessions: WorkoutSession[]; now
 }
 
 export function FreeSection() {
+  const { palette } = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const start = async () => {
@@ -332,9 +334,11 @@ export function FreeSection() {
   return (
     <Section title={t('today.startFree')}>
       <Wallpaper name="free" style={styles.freeCard}>
-        <Txt variant="small" color="textSecondary" style={styles.freeText}>
-          {t('today.freeBody')}
-        </Txt>
+        <View style={[styles.freeScrim, { backgroundColor: palette.scrim }]}>
+          <Txt variant="small" color="textSecondary">
+            {t('today.freeBody')}
+          </Txt>
+        </View>
         <Button label={t('today.startFree')} icon={Dumbbell} variant="secondary" full onPress={() => void start()} testID="today-free" />
       </Wallpaper>
     </Section>
@@ -342,10 +346,10 @@ export function FreeSection() {
 }
 
 const styles = StyleSheet.create({
+  freeScrim: { alignSelf: 'flex-start', maxWidth: '72%', padding: space.sm, borderRadius: radius.md, marginBottom: space.sm },
   flex: { flex: 1 },
-  heroText: { width: '68%', gap: 2 },
+  heroText: { maxWidth: '78%', alignSelf: 'flex-start', gap: 2, padding: space.md, marginLeft: -space.sm, marginTop: -space.sm, borderRadius: radius.lg },
   freeCard: { padding: space.lg },
-  freeText: { width: '62%', marginBottom: space.md },
   hero: { borderRadius: radius.lg, borderWidth: 1, overflow: 'hidden' },
   heroBody: { flexDirection: 'row', padding: space.lg, paddingBottom: space.md, gap: space.sm },
   heroMascot: { marginTop: -space.xs, marginRight: -space.xs },
